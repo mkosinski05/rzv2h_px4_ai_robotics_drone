@@ -1,0 +1,17 @@
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/remoteproc/remoteproc_virtio.c:122:17:rproc_virtio_negotiate_features	0	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/remoteproc/remoteproc_virtio.c:130:13:rproc_virtio_read_config	0	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/remoteproc/remoteproc_virtio.c:139:13:rproc_virtio_write_config	0	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/remoteproc/remoteproc_virtio.c:42:13:rproc_virtio_virtqueue_notify	8	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/libmetal/include/metal/io.h:259:20:metal_io_write	24	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/remoteproc/remoteproc_virtio.c:105:13:rproc_virtio_set_features	24	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/remoteproc/remoteproc_virtio.c:72:13:rproc_virtio_set_status	24	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/remoteproc/remoteproc_virtio.c:147:13:rproc_virtio_reset_device	8	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/libmetal/include/metal/io.h:213:24:metal_io_read	16	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/remoteproc/remoteproc_virtio.c:87:17:rproc_virtio_get_features	8	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/remoteproc/remoteproc_virtio.c:56:22:rproc_virtio_get_status	8	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/include/openamp/virtqueue.h:215:34:virtqueue_allocate	16	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/remoteproc/remoteproc_virtio.c:178:24:rproc_virtio_create_vdev	40	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/remoteproc/remoteproc_virtio.c:269:6:rproc_virtio_remove_vdev	16	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/remoteproc/remoteproc_virtio.c:295:5:rproc_virtio_init_vring	4	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/remoteproc/remoteproc_virtio.c:322:5:rproc_virtio_notified	24	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/remoteproc/remoteproc_virtio.c:354:6:rproc_virtio_wait_remote_ready	8	static

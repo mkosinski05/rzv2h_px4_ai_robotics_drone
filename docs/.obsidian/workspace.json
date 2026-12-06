@@ -1,0 +1,315 @@
+{
+  "main": {
+    "id": "cb482450ee6143e1",
+    "type": "split",
+    "children": [
+      {
+        "id": "8a3c23409db01421",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "9c3b19d243db6e55",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "SD_CARD_SERVICES_SETUP.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "SD_CARD_SERVICES_SETUP"
+            }
+          },
+          {
+            "id": "402f13a9a698f9b5",
+            "type": "leaf",
+            "state": {
+              "type": "release-notes",
+              "state": {
+                "currentVersion": "1.15.0"
+              },
+              "icon": "lucide-book-up",
+              "title": "Release Notes 1.15.0"
+            }
+          },
+          {
+            "id": "ceae710ab0f07e0c",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "GETTINGSTARTED.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "GETTINGSTARTED"
+            }
+          },
+          {
+            "id": "a0139df67fa5f521",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "CR8 Log 11-2.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "CR8 Log 11-2"
+            }
+          },
+          {
+            "id": "de9a8e5a82a741bc",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "CA55 11-2 Logs.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "CA55 11-2 Logs"
+            }
+          },
+          {
+            "id": "21cd4c20ed37f002",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "util/Battery Charger.md",
+                "mode": "preview",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Battery Charger"
+            }
+          },
+          {
+            "id": "ee1de5508401d5d1",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "ros2_application/GSTREAMER_VIDEO_RECEIVER.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "GSTREAMER_VIDEO_RECEIVER"
+            }
+          }
+        ],
+        "currentTab": 6
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "6df0e17c5af5f2bd",
+    "type": "split",
+    "children": [
+      {
+        "id": "9b500f91c9d3d39d",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "e73d9ac91546dbca",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "6548d3f4e8367b6b",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "tag:#camera_logs",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "3d910640dfbaee13",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "318528f223c858c6",
+    "type": "split",
+    "children": [
+      {
+        "id": "48759cb60f248633",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "6ae310adb7ed51f8",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "SETUP.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks"
+            }
+          },
+          {
+            "id": "bc085c6c46915129",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "SETUP.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links"
+            }
+          },
+          {
+            "id": "724cc69abfd4dd21",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "8ccf106c28c5d36f",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "0a45562e328a1f5f",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "SETUP.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "ee1de5508401d5d1",
+  "lastOpenFiles": [
+    "CR8_GDB_WORKFLOW.md",
+    "util/sha256sum",
+    "ros2_application/Person and Hand Demo Test.md",
+    "ros2_application/direct-42.jpg",
+    "ros2_application/drone-01341.jpg",
+    "ros2_application/GSTREAMER_H264_COLOR_ARTIFACT.md",
+    "ros2_application/ROS2 Gesture Service.md",
+    "ros2_application/GSTREAMER_VIDEO_RECEIVER.md",
+    "GSTREAMER_VIDEO_RECEIVER.md",
+    "ros2_application/Gesture YOLOX Debug Session.md",
+    "ros2/ROS2 and Services.md",
+    "ros2_application/ROS2 CA55 Application.md",
+    "ros2_application/ROS2-GESTURE-SERVICE.md",
+    "SD_CARD_SERVICES_SETUP.md",
+    "hand-attitude-offboard-demo.md",
+    "ros2_application/DRP-AI Model Dependencies.md",
+    "ros2_application/Debug.md",
+    "ros2/Overview.md",
+    "ros2_application/Camera Pipeline.md",
+    "util/JLinkViewer.md",
+    "Check the camera format and startup logs.md",
+    "HAND_GESTURE_PX4_INTEGRATION_GUIDE.md",
+    "ros2_application",
+    "ros2",
+    "COMPILE.md",
+    "debugging.md",
+    "SETUP.md",
+    "GETTINGSTARTED.md",
+    "manuals/CA55 custom_xrce_agent trace.md",
+    "logs",
+    "logs/CA55 11-2 Logs.md",
+    "util/AllowRootSSH.md",
+    "manuals/FS-A8S+Manual+20210426.pdf",
+    "manuals/FS-A8S+Manual+20210426.pdf.opdownload",
+    "manuals/T-Lite-User-Manual.pdf",
+    "manuals/T-Lite-User-Manual.pdf.opdownload",
+    "manuals",
+    "UBOOT_UENV_TXT.md.tmp.8458.f7714e964cc8"
+  ]
+}

@@ -1,0 +1,9 @@
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/aws/FreeRTOS/FreeRTOS/Source/portable/MemMang/heap_4.c:399:13:prvHeapInit	0	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/aws/FreeRTOS/FreeRTOS/Source/portable/MemMang/heap_4.c:445:13:prvInsertBlockIntoFreeList	4	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/aws/FreeRTOS/FreeRTOS/Source/portable/MemMang/heap_4.c:137:8:pvPortMalloc	16	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/aws/FreeRTOS/FreeRTOS/Source/portable/MemMang/heap_4.c:309:6:vPortFree	16	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/aws/FreeRTOS/FreeRTOS/Source/portable/MemMang/heap_4.c:362:8:xPortGetFreeHeapSize	0	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/aws/FreeRTOS/FreeRTOS/Source/portable/MemMang/heap_4.c:368:8:xPortGetMinimumEverFreeHeapSize	0	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/aws/FreeRTOS/FreeRTOS/Source/portable/MemMang/heap_4.c:374:6:vPortInitialiseBlocks	0	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/aws/FreeRTOS/FreeRTOS/Source/portable/MemMang/heap_4.c:380:8:pvPortCalloc	16	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/aws/FreeRTOS/FreeRTOS/Source/portable/MemMang/heap_4.c:508:6:vPortGetHeapStats	24	static

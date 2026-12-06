@@ -1,0 +1,26 @@
+[Unit]
+Description=PX4 Follower Auto-Engage Supervisor (person-centering demo)
+# Long-running daemon: monitors armed + altitude + OFFBOARD + target_seen,
+# engages /px4_follower/set_follow_enable(capture_distance=true) when all
+# gates hold, and disengages when any gate drops. See px4-follower-enable.py
+# for the gate definitions and tuning constants.
+After=px4-follower.service active-track.service
+Wants=px4-follower.service active-track.service
+# Mutually exclusive with the hand-gesture demo (both publish /fmu/in/* setpoints).
+Conflicts=hand_attitude.service
+
+[Service]
+Type=simple
+User=root
+Environment=HOME=/home/root
+Environment=ROS_DOMAIN_ID=0
+Environment=FASTDDS_DEFAULT_PROFILES_FILE=/home/root/fastdds_lo.xml
+ExecStart=/bin/bash -c '\
+  source /opt/ros/jazzy/setup.bash && \
+  source /home/root/ros2_ws/install/setup.bash && \
+  exec python3 /usr/bin/px4-follower-enable.py'
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

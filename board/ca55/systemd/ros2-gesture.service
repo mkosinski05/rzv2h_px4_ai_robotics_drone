@@ -1,0 +1,47 @@
+[Unit]
+Description=ROS 2 Gesture Control Pipeline (classifier + controller, SHM fast path)
+# DEPLOYMENT NOTE: this service runs pose_source:=shm and requires the
+# SHM drop-in to be installed alongside it:
+#   board/ca55/systemd/custom_xrce_agent.service.d/ros2-gesture-shm.conf
+# That drop-in sets RZV_SHM_REQUIRED=1 (agent exits on SHM failure) and
+# Wants=ros2-gesture.service (agent restart also restarts this service).
+# If the drop-in is missing the ExecStartPre guard below aborts startup.
+#
+# BindsTo= stops this unit whenever the XRCE agent deactivates (including
+# unexpected crash), so the classifier never holds a stale SHM mmap from a
+# previous agent run.  Combined with the in-process odd/even epoch seqlock
+# this gives two layers of restart safety.
+BindsTo=custom_xrce_agent.service
+# PartOf= propagates explicit stop/restart of the agent to this unit:
+# "systemctl restart custom_xrce_agent" also restarts the gesture pipeline.
+# Together with Wants=ros2-gesture.service in the drop-in this covers both
+# the explicit-restart and the auto-restart (Restart=on-failure) paths.
+PartOf=custom_xrce_agent.service
+After=custom_xrce_agent.service network.target
+
+[Service]
+Type=simple
+User=root
+CPUAffinity=0 1
+Environment=HOME=/home/root
+Environment=ROS_LOG_DIR=/home/root/.ros/log
+Environment=ROS_DOMAIN_ID=0
+Environment=FASTDDS_DEFAULT_PROFILES_FILE=/home/root/fastdds_lo.xml
+# capability msg .so (rzv2h_hri_msgs, rzv2h_human_pose_msgs, ...) live in the local install tree, not /opt/ros/jazzy
+Environment=LD_LIBRARY_PATH=/home/root/ros2_ws/install/lib
+# Guard: fail fast if the SHM drop-in is missing rather than letting the
+# classifier spin-restart for 15 s before timing out.  Install the drop-in
+# from board/ca55/systemd/custom_xrce_agent.service.d/ to resolve this.
+ExecStartPre=/bin/sh -c 'test -f /etc/systemd/system/custom_xrce_agent.service.d/ros2-gesture-shm.conf || { echo "ERROR: deploy custom_xrce_agent.service.d/ros2-gesture-shm.conf first" >&2; exit 1; }'
+ExecStart=/bin/bash -c '\
+  source /opt/ros/jazzy/setup.bash && \
+  source /home/root/ros2_ws/install/setup.bash && \
+  exec ros2 launch rzv2h_bringup_drone gesture.launch.py \
+    classifier:=true bridge:=false pose_source:=shm'
+Restart=on-failure
+RestartSec=5
+KillSignal=SIGINT
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

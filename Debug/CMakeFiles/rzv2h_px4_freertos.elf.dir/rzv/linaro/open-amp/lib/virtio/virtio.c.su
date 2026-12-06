@@ -1,0 +1,4 @@
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/include/openamp/virtio_ring.h:121:19:vring_size	0	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/virtio/virtio.c:50:14:virtio_dev_name	0	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/virtio/virtio.c:93:6:virtio_describe	0	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/virtio/virtio.c:104:5:virtio_create_virtqueues	64	static

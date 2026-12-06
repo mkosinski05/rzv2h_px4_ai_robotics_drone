@@ -1,0 +1,553 @@
+root@ubuntu:~# systemctl status custom_xrce_agent.service 
+● custom_xrce_agent.service - Custom XRCE-DDS Agent (OpenAMP/RPMsg bridge CR8 <-> ROS2)
+     Loaded: loaded (/etc/systemd/system/custom_xrce_agent.service; enabled; preset: enabled)
+    Drop-In: /etc/systemd/system/custom_xrce_agent.service.d
+             └─cpu-affinity.conf, fastdds-lo.conf, fastdds-version.conf, ros2-gesture-shm.conf
+     Active: activating (auto-restart-queued) (Result: core-dump) since Wed 2026-12-02 18:36:23 UTC; 20s >
+    Process: 26690 ExecStart=/usr/bin/xrce-agent-start (code=dumped, signal=ABRT)
+   Main PID: 26690 (code=dumped, signal=ABRT)
+        CPU: 2.999s
+
+Dec 02 18:36:26 ubuntu systemd[1]: custom_xrce_agent.service: Scheduled restart job, restart counter is a>
+root@ubuntu:~# 
+root@ubuntu:~# systemctl status --no-pager -l custom_xrce_agent.service; systemctl show -p ActiveState -p SubState -p NRestarts -p ExecMainStatus custom_xrce_agent.service; journalctl -b -u custom_xrce_agent.service --no-pager -n 120; grep -E '^(AI_CAMERA|CAM_WIDTH|CAM_HEIGHT|CAM_FPS|AI_MODEL|AI_MODEL_FALLBACK|HAND_MODEL|HAND_MODEL_YOLOX|TVM_NUM_THREADS|RZV_SHM_REQUIRED)=' /etc/default/custom_xrce_agent; v4l2-ctl -d /dev/video0 --list-formats-ext (if v4l2-ctl is installed)systemctl status --no-pager -l custom_xrce_agent.service; systemctl show -p ActiveState -p SubState -p NRestarts -p ExecMainStatus custom_xrce_agent.service; journalctl -b -u custom_xrce_agent.service --no-pager -n 120; grep -E '^(AI_CAMERA|CAM_WIDTH|CAM_HEIGHT|CAM_FPS|AI_MODEL|AI_MODEL_FALLBACK|HAND_MODEL|HAND_MODEL_YOLOX|TVM_NUM_THREADS|RZV_SHM_REQUIRED)=' /etc/default/custom_xrce_agent; v4l2-ctl -d /dev/video0 --list-formats-ext (if v4l2-ctl is installed)
+-bash: syntax error near unexpected token `('
+root@ubuntu:~# systemctl status --no-pager -l custom_xrce_agent.service
+● custom_xrce_agent.service - Custom XRCE-DDS Agent (OpenAMP/RPMsg bridge CR8 <-> ROS2)
+     Loaded: loaded (/etc/systemd/system/custom_xrce_agent.service; enabled; preset: enabled)
+    Drop-In: /etc/systemd/system/custom_xrce_agent.service.d
+             └─cpu-affinity.conf, fastdds-lo.conf, fastdds-version.conf, ros2-gesture-shm.conf
+     Active: activating (auto-restart-queued) (Result: core-dump) since Wed 2026-12-02 18:40:09 UTC; 7s ago
+    Process: 28753 ExecStart=/usr/bin/xrce-agent-start (code=dumped, signal=ABRT)
+   Main PID: 28753 (code=dumped, signal=ABRT)
+        CPU: 2.999s
+
+Dec 02 18:40:12 ubuntu systemd[1]: custom_xrce_agent.service: Scheduled restart job, restart counter is at 121.
+root@ubuntu:~# ystemctl show -p ActiveState -p SubState -p NRestarts -p ExecMainStatus custom_xrce_agent.service; journalctl -b -u custom_xrce_agent.service --no-pager -n 120
+Command 'ystemctl' not found, did you mean:
+  command 'systemctl' from deb systemd (255.4-1ubuntu8.16)
+  command 'systemctl' from deb systemctl (1.4.4181-1.1)
+Try: apt install <deb name>
+Dec 02 18:40:08 ubuntu xrce-agent-start[28753]: An error occurred during the execution of TVM.
+Dec 02 18:40:08 ubuntu xrce-agent-start[28753]: For more information, please see: https://tvm.apache.org/docs/errors.html
+Dec 02 18:40:08 ubuntu xrce-agent-start[28753]: ---------------------------------------------------------------
+Dec 02 18:40:08 ubuntu xrce-agent-start[28753]:   Check failed: (lib_handle_ != nullptr) is false: Failed to load dynamic shared library /home/root/ai_models/hand_landmark_drpai/deploy.so /home/root/ai_models/hand_landmark_drpai/deploy.so: cannot open shared object file: No such file or directory
+Dec 02 18:40:08 ubuntu xrce-agent-start[28753]: Stack trace:
+Dec 02 18:40:08 ubuntu xrce-agent-start[28753]:   [bt] (0) /lib/aarch64-linux-gnu/libdrp_tvm_rt.so(tvm::runtime::Backtrace[abi:cxx11]()+0x10) [0xffffb9482580]
+Dec 02 18:40:08 ubuntu xrce-agent-start[28753]:   [bt] (1) /usr/bin/CustomXRCEAgent(tvm::runtime::detail::LogFatal::Entry::Finalize()+0x88) [0xaaaac45049a8]
+Dec 02 18:40:08 ubuntu xrce-agent-start[28753]:   [bt] (2) /lib/aarch64-linux-gnu/libdrp_tvm_rt.so(tvm::runtime::DSOLibrary::Load(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0xec) [0xffffb94a2f1c]
+Dec 02 18:40:08 ubuntu xrce-agent-start[28753]:   [bt] (3) /lib/aarch64-linux-gnu/libdrp_tvm_rt.so(tvm::runtime::CreateDSOLibraryObject(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >)+0x60) [0xffffb94a2fb0]
+Dec 02 18:40:08 ubuntu xrce-agent-start[28753]:   [bt] (4) /lib/aarch64-linux-gnu/libdrp_tvm_rt.so(+0x6f9d4) [0xffffb947f9d4]
+Dec 02 18:40:08 ubuntu xrce-agent-start[28753]:   [bt] (5) /lib/aarch64-linux-gnu/libdrp_tvm_rt.so(tvm::runtime::Module::LoadFromFile(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0xfc) [0xffffb9484d74]
+Dec 02 18:40:08 ubuntu xrce-agent-start[28753]:   [bt] (6) /usr/bin/CustomXRCEAgent(+0x99b50) [0xaaaac4509b50]
+Dec 02 18:40:08 ubuntu xrce-agent-start[28753]:   [bt] (7) /usr/bin/CustomXRCEAgent(+0x90770) [0xaaaac4500770]
+Dec 02 18:40:08 ubuntu xrce-agent-start[28753]:   [bt] (8) /usr/bin/CustomXRCEAgent(+0x838a0) [0xaaaac44f38a0]
+Dec 02 18:40:09 ubuntu systemd[1]: custom_xrce_agent.service: Main process exited, code=dumped, status=6/ABRT
+Dec 02 18:40:09 ubuntu systemd[1]: custom_xrce_agent.service: Failed with result 'core-dump'.
+Dec 02 18:40:09 ubuntu systemd[1]: custom_xrce_agent.service: Consumed 2.999s CPU time.
+Dec 02 18:40:12 ubuntu systemd[1]: custom_xrce_agent.service: Scheduled restart job, restart counter is at 121.
+Dec 02 18:40:31 ubuntu systemd[1]: Started custom_xrce_agent.service - Custom XRCE-DDS Agent (OpenAMP/RPMsg bridge CR8 <-> ROS2).
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [xrce-agent-start] probe disabled — streaming to all candidates: 192.168.1.10
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [xrce-agent-start] WiFi gateway 192.168.1.1 is not a QGC candidate (regular router) — keeping: 192.168.1.10
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [xrce-agent-start] AI model: /home/root/ai_models/yolov8s_pose_wo_post
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [xrce-agent-start] Starting CustomXRCEAgent -c 2 -v 1 --qgc-ip 192.168.1.10 --ai-camera /dev/video0 --ai-model /home/root/ai_models/yolov8s_pose_wo_post
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: QGC H.264 stream target: 192.168.1.10:5600
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: rpc_core=2 uxrce_core=5
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [drone-plugin] AI camera thread started — QGC stream → 192.168.1.10:5600 (2000 kbps)
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [AI] AI Camera Thread starting (core=2)
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [Camera] Negotiated format: 640x480 MJPEG
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [Camera] exposure_dynamic_framerate disabled (keep 30 fps in low light)
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [Camera] Streaming started: 640x480 @ 30fps, 6 buffers
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [GST-H264] overlay toggles: draw_pose=0 draw_hand=1 box=corner person_conf_min=0.50
+Dec 02 18:40:31 ubuntu sudo[29031]:     root : PWD=/ ; USER=root ; COMMAND=/usr/sbin/modprobe uio_pci_generic
+Dec 02 18:40:31 ubuntu sudo[29031]: pam_unix(sudo:session): session opened for user root(uid=0) by (uid=0)
+Dec 02 18:40:31 ubuntu sudo[29031]: pam_unix(sudo:session): session closed for user root
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: metal: warning:   metal_linux_irq_handling: Failed to set scheduler: -1.
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: metal: info:      metal_uio_dev_open: No IRQ for device 10480000.mbox-uio.
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: metal: info:      metal_uio_dev_open: No IRQ for device 42f00000.rsctbl.
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: metal: info:      metal_uio_dev_open: No IRQ for device 43000000.vring-ctl0.
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: metal: info:      metal_uio_dev_open: No IRQ for device 43200000.vring-shm0.
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: metal: info:      metal_uio_dev_open: No IRQ for device 43100000.vring-ctl1.
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: metal: info:      metal_uio_dev_open: No IRQ for device 43500000.vring-shm1.
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: metal: info:      metal_uio_dev_open: No IRQ for device 42f01000.mhu-shm.
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [GST-H264] Pipeline: appsrc name=src format=time is-live=true block=false do-timestamp=true ! video/x-raw,format=BGR,width=640,height=480,framerate=30/1 ! videoconvert ! video/x-raw,format=I420 ! queue max-size-buffers=2 max-size-time=0 max-size-bytes=0 leaky=2 ! omxh264enc target-bitrate=2000000 control-rate=variable b-frames=0 periodicity-idr=3 ! h264parse config-interval=-1 ! tee name=enc_t enc_t. ! queue max-size-buffers=64 max-size-time=0 max-size-bytes=0 leaky=0 ! valve name=rec_valve drop=true ! splitmuxsink name=rec_sink location="/ros2-data/recordings/20261202-184031/seg-%05d.mp4" max-size-time=60000000000 max-files=60 async-finalize=true enc_t. ! queue max-size-buffers=2 max-size-time=0 max-size-bytes=0 leaky=2 ! rtph264pay config-interval=-1 pt=96 perfect-rtptime=false ! multiudpsink clients=192.168.1.10:5600 sync=false async=false
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [GST-H264] Recording to /ros2-data/recordings/20261202-184031/seg-%05d.mp4  segment=60s  max-files=60
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [GST-H264] H.264 QGC stream ready → [192.168.1.10:5600]  2000 kbps  30fps
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [ctrl] control udp:50020  telemetry→:50021
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [AI] Detection UDP on port 50010
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [AI] Pose UDP on port 50012
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [AI] Hand landmark UDP on port 50011
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [AI] SHM queues ready: /rzv2h_pose /rzv2h_hand
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [AI] rec-trigger: listening on 127.0.0.1:50030 (arm-gated recording)
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [AI] Streaming started: 640x480@30fps — DRP-AI model loading in background
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [29004] Shared SDRAM Logger mapped at 0xffffb577b000
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [29004] proc_id:0 rsc_id:0 mbx_id:1
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [29004] Successfully probed IPI device
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [29004] Successfully open uio device: 42f00000.rsctbl.
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [29004] Successfully added memory device 42f00000.rsctbl.
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [29004] Successfully open uio device: 43000000.vring-ctl0.
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [29004] Successfully added memory device 43000000.vring-ctl0.
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [29004] Successfully open uio device: 43200000.vring-shm0.
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [29004] Successfully added memory device 43200000.vring-shm0.
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [29004] Successfully open uio device: 43100000.vring-ctl1.
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [29004] Successfully added memory device 43100000.vring-ctl1.
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [29004] Successfully open uio device: 43500000.vring-shm1.
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [29004] Successfully added memory device 43500000.vring-shm1.
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [29004] Successfully open uio device: 42f01000.mhu-shm.
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [29004] Successfully added memory device 42f01000.mhu-shm.
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [29004] Initialize remoteproc successfully.
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [29004] proc_id:1 rsc_id:1 mbx_id:1
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [29004] Initialize remoteproc successfully.
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [29004] proc_id:0 rsc_id:0 mbx_id:2
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [29004] Initialize remoteproc successfully.
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [29004] proc_id:1 rsc_id:1 mbx_id:2
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [29004] Initialize remoteproc successfully.
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [29004] proc_id:0 rsc_id:0 mbx_id:3
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [29004] Initialize remoteproc successfully.
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [29004] proc_id:1 rsc_id:1 mbx_id:3
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [29004] Initialize remoteproc successfully.
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [29004] openamp_reset_epoch_recovery capability: OFF (legacy)
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [CR8_0 ] creating remoteproc virtio
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [CR8_0 ] initializing rpmsg shared buffer pool
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [CR8_0 ] initializing rpmsg vdev
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [CR8_0 ] communication abort.
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [CR8_0 ] RPC: Waiting for service 'rpmsg-service-0' to be advertised...
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [CR8_1 ] UXRCE: Waiting for service 'rpmsg-service-1' to be advertised on shared vdev...
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [CR8_0 ] register sig:2 succeeded.
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [CR8_0 ] register sig:15 succeeded.
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [CR8_0 ] register sig:11 succeeded.
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [YoloDetector] Initialising DRP-AI Runtime...
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [YoloDetector] DRP-AI memory start: 0x240000000
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [YoloDetector] Loading PreRuntime from: /home/root/ai_models/yolov8s_pose_wo_post/preprocess
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [atgt] agent follow-target → 127.0.0.1:50014
+Dec 02 18:40:31 ubuntu xrce-agent-start[29004]: [2026-12-02 18:40:31.796] [console] [info] MERA 2.0 Runtime
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]: [YoloDetector] Model loaded. Outputs: 9
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]: [WARN] Unexpected output count=9. Postprocess may fail!
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]: [YoloDetector] Model and PreRuntime loaded successfully.
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]: [HandLM] Loading DRP-AI hand landmark model from: /home/root/ai_models/hand_landmark_drpai
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]: [HandLM] DRP-AI start address: 0x244000000
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]: [2026-12-02 18:40:33.776] [console] [info] MERA 1.0 (drp-tvm) Runtime
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]: terminate called after throwing an instance of 'tvm::runtime::InternalError'
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]:   what():  [18:40:33] /Storage/truong/mera2-runtime-main/build_v2h/_deps/drp_tvm-src/src/runtime/dso_library.cc:125:
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]: ---------------------------------------------------------------
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]: An error occurred during the execution of TVM.
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]: For more information, please see: https://tvm.apache.org/docs/errors.html
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]: ---------------------------------------------------------------
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]:   Check failed: (lib_handle_ != nullptr) is false: Failed to load dynamic shared library /home/root/ai_models/hand_landmark_drpai/deploy.so /home/root/ai_models/hand_landmark_drpai/deploy.so: cannot open shared object file: No such file or directory
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]: Stack trace:
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]:   [bt] (0) /lib/aarch64-linux-gnu/libdrp_tvm_rt.so(tvm::runtime::Backtrace[abi:cxx11]()+0x10) [0xffffb9eb2580]
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]:   [bt] (1) /usr/bin/CustomXRCEAgent(tvm::runtime::detail::LogFatal::Entry::Finalize()+0x88) [0xaaaac02649a8]
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]:   [bt] (2) /lib/aarch64-linux-gnu/libdrp_tvm_rt.so(tvm::runtime::DSOLibrary::Load(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0xec) [0xffffb9ed2f1c]
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]:   [bt] (3) /lib/aarch64-linux-gnu/libdrp_tvm_rt.so(tvm::runtime::CreateDSOLibraryObject(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >)+0x60) [0xffffb9ed2fb0]
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]:   [bt] (4) /lib/aarch64-linux-gnu/libdrp_tvm_rt.so(+0x6f9d4) [0xffffb9eaf9d4]
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]:   [bt] (5) /lib/aarch64-linux-gnu/libdrp_tvm_rt.so(tvm::runtime::Module::LoadFromFile(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0xfc) [0xffffb9eb4d74]
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]:   [bt] (6) /usr/bin/CustomXRCEAgent(+0x99b50) [0xaaaac0269b50]
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]:   [bt] (7) /usr/bin/CustomXRCEAgent(+0x90770) [0xaaaac0260770]
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]:   [bt] (8) /usr/bin/CustomXRCEAgent(+0x838a0) [0xaaaac02538a0]
+Dec 02 18:40:34 ubuntu systemd[1]: custom_xrce_agent.service: Main process exited, code=dumped, status=6/ABRT
+Dec 02 18:40:34 ubuntu systemd[1]: custom_xrce_agent.service: Failed with result 'core-dump'.
+Dec 02 18:40:34 ubuntu systemd[1]: custom_xrce_agent.service: Consumed 3.003s CPU time.
+Dec 02 18:40:38 ubuntu systemd[1]: custom_xrce_agent.service: Scheduled restart job, restart counter is at 122.
+root@ubuntu:~# systemctl show -p ActiveState -p SubState -p NRestarts -p ExecMainStatus custom_xrce_agent.service; journalctl -b -u custom_xrce_agent.service --no-pager -n 120
+NRestarts=123
+ExecMainStatus=6
+ActiveState=activating
+SubState=auto-restart-queued
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]: An error occurred during the execution of TVM.
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]: For more information, please see: https://tvm.apache.org/docs/errors.html
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]: ---------------------------------------------------------------
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]:   Check failed: (lib_handle_ != nullptr) is false: Failed to load dynamic shared library /home/root/ai_models/hand_landmark_drpai/deploy.so /home/root/ai_models/hand_landmark_drpai/deploy.so: cannot open shared object file: No such file or directory
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]: Stack trace:
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]:   [bt] (0) /lib/aarch64-linux-gnu/libdrp_tvm_rt.so(tvm::runtime::Backtrace[abi:cxx11]()+0x10) [0xffffb9eb2580]
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]:   [bt] (1) /usr/bin/CustomXRCEAgent(tvm::runtime::detail::LogFatal::Entry::Finalize()+0x88) [0xaaaac02649a8]
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]:   [bt] (2) /lib/aarch64-linux-gnu/libdrp_tvm_rt.so(tvm::runtime::DSOLibrary::Load(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0xec) [0xffffb9ed2f1c]
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]:   [bt] (3) /lib/aarch64-linux-gnu/libdrp_tvm_rt.so(tvm::runtime::CreateDSOLibraryObject(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >)+0x60) [0xffffb9ed2fb0]
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]:   [bt] (4) /lib/aarch64-linux-gnu/libdrp_tvm_rt.so(+0x6f9d4) [0xffffb9eaf9d4]
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]:   [bt] (5) /lib/aarch64-linux-gnu/libdrp_tvm_rt.so(tvm::runtime::Module::LoadFromFile(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0xfc) [0xffffb9eb4d74]
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]:   [bt] (6) /usr/bin/CustomXRCEAgent(+0x99b50) [0xaaaac0269b50]
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]:   [bt] (7) /usr/bin/CustomXRCEAgent(+0x90770) [0xaaaac0260770]
+Dec 02 18:40:33 ubuntu xrce-agent-start[29004]:   [bt] (8) /usr/bin/CustomXRCEAgent(+0x838a0) [0xaaaac02538a0]
+Dec 02 18:40:34 ubuntu systemd[1]: custom_xrce_agent.service: Main process exited, code=dumped, status=6/ABRT
+Dec 02 18:40:34 ubuntu systemd[1]: custom_xrce_agent.service: Failed with result 'core-dump'.
+Dec 02 18:40:34 ubuntu systemd[1]: custom_xrce_agent.service: Consumed 3.003s CPU time.
+Dec 02 18:40:38 ubuntu systemd[1]: custom_xrce_agent.service: Scheduled restart job, restart counter is at 122.
+Dec 02 18:40:56 ubuntu systemd[1]: Started custom_xrce_agent.service - Custom XRCE-DDS Agent (OpenAMP/RPMsg bridge CR8 <-> ROS2).
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [xrce-agent-start] probe disabled — streaming to all candidates: 192.168.1.10
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [xrce-agent-start] WiFi gateway 192.168.1.1 is not a QGC candidate (regular router) — keeping: 192.168.1.10
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [xrce-agent-start] AI model: /home/root/ai_models/yolov8s_pose_wo_post
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [xrce-agent-start] Starting CustomXRCEAgent -c 2 -v 1 --qgc-ip 192.168.1.10 --ai-camera /dev/video0 --ai-model /home/root/ai_models/yolov8s_pose_wo_post
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: QGC H.264 stream target: 192.168.1.10:5600
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: rpc_core=2 uxrce_core=5
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [drone-plugin] AI camera thread started — QGC stream → 192.168.1.10:5600 (2000 kbps)
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [AI] AI Camera Thread starting (core=2)
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [Camera] Negotiated format: 640x480 MJPEG
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [Camera] exposure_dynamic_framerate disabled (keep 30 fps in low light)
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [Camera] Streaming started: 640x480 @ 30fps, 6 buffers
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [GST-H264] overlay toggles: draw_pose=0 draw_hand=1 box=corner person_conf_min=0.50
+Dec 02 18:40:56 ubuntu sudo[29265]:     root : PWD=/ ; USER=root ; COMMAND=/usr/sbin/modprobe uio_pci_generic
+Dec 02 18:40:56 ubuntu sudo[29265]: pam_unix(sudo:session): session opened for user root(uid=0) by (uid=0)
+Dec 02 18:40:56 ubuntu sudo[29265]: pam_unix(sudo:session): session closed for user root
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: metal: warning:   metal_linux_irq_handling: Failed to set scheduler: -1.
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: metal: info:      metal_uio_dev_open: No IRQ for device 10480000.mbox-uio.
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: metal: info:      metal_uio_dev_open: No IRQ for device 42f00000.rsctbl.
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: metal: info:      metal_uio_dev_open: No IRQ for device 43000000.vring-ctl0.
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: metal: info:      metal_uio_dev_open: No IRQ for device 43200000.vring-shm0.
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: metal: info:      metal_uio_dev_open: No IRQ for device 43100000.vring-ctl1.
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: metal: info:      metal_uio_dev_open: No IRQ for device 43500000.vring-shm1.
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: metal: info:      metal_uio_dev_open: No IRQ for device 42f01000.mhu-shm.
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [GST-H264] Pipeline: appsrc name=src format=time is-live=true block=false do-timestamp=true ! video/x-raw,format=BGR,width=640,height=480,framerate=30/1 ! videoconvert ! video/x-raw,format=I420 ! queue max-size-buffers=2 max-size-time=0 max-size-bytes=0 leaky=2 ! omxh264enc target-bitrate=2000000 control-rate=variable b-frames=0 periodicity-idr=3 ! h264parse config-interval=-1 ! tee name=enc_t enc_t. ! queue max-size-buffers=64 max-size-time=0 max-size-bytes=0 leaky=0 ! valve name=rec_valve drop=true ! splitmuxsink name=rec_sink location="/ros2-data/recordings/20261202-184056/seg-%05d.mp4" max-size-time=60000000000 max-files=60 async-finalize=true enc_t. ! queue max-size-buffers=2 max-size-time=0 max-size-bytes=0 leaky=2 ! rtph264pay config-interval=-1 pt=96 perfect-rtptime=false ! multiudpsink clients=192.168.1.10:5600 sync=false async=false
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [GST-H264] Recording to /ros2-data/recordings/20261202-184056/seg-%05d.mp4  segment=60s  max-files=60
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [GST-H264] H.264 QGC stream ready → [192.168.1.10:5600]  2000 kbps  30fps
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [ctrl] control udp:50020  telemetry→:50021
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [AI] Detection UDP on port 50010
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [AI] Pose UDP on port 50012
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [AI] Hand landmark UDP on port 50011
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [AI] SHM queues ready: /rzv2h_pose /rzv2h_hand
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [AI] rec-trigger: listening on 127.0.0.1:50030 (arm-gated recording)
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [AI] Streaming started: 640x480@30fps — DRP-AI model loading in background
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [29238] Shared SDRAM Logger mapped at 0xffff8c8e5000
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [29238] proc_id:0 rsc_id:0 mbx_id:1
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [29238] Successfully probed IPI device
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [29238] Successfully open uio device: 42f00000.rsctbl.
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [29238] Successfully added memory device 42f00000.rsctbl.
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [29238] Successfully open uio device: 43000000.vring-ctl0.
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [29238] Successfully added memory device 43000000.vring-ctl0.
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [29238] Successfully open uio device: 43200000.vring-shm0.
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [29238] Successfully added memory device 43200000.vring-shm0.
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [29238] Successfully open uio device: 43100000.vring-ctl1.
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [29238] Successfully added memory device 43100000.vring-ctl1.
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [29238] Successfully open uio device: 43500000.vring-shm1.
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [29238] Successfully added memory device 43500000.vring-shm1.
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [29238] Successfully open uio device: 42f01000.mhu-shm.
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [29238] Successfully added memory device 42f01000.mhu-shm.
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [29238] Initialize remoteproc successfully.
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [29238] proc_id:1 rsc_id:1 mbx_id:1
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [29238] Initialize remoteproc successfully.
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [29238] proc_id:0 rsc_id:0 mbx_id:2
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [29238] Initialize remoteproc successfully.
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [29238] proc_id:1 rsc_id:1 mbx_id:2
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [29238] Initialize remoteproc successfully.
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [29238] proc_id:0 rsc_id:0 mbx_id:3
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [29238] Initialize remoteproc successfully.
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [29238] proc_id:1 rsc_id:1 mbx_id:3
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [29238] Initialize remoteproc successfully.
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [29238] openamp_reset_epoch_recovery capability: OFF (legacy)
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [CR8_0 ] creating remoteproc virtio
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [CR8_0 ] initializing rpmsg shared buffer pool
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [CR8_0 ] initializing rpmsg vdev
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [CR8_0 ] communication abort.
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [CR8_0 ] RPC: Waiting for service 'rpmsg-service-0' to be advertised...
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [CR8_0 ] register sig:2 succeeded.
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [CR8_0 ] register sig:15 succeeded.
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [CR8_0 ] register sig:11 succeeded.
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [CR8_1 ] UXRCE: Waiting for service 'rpmsg-service-1' to be advertised on shared vdev...
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [YoloDetector] Initialising DRP-AI Runtime...
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [YoloDetector] DRP-AI memory start: 0x240000000
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [YoloDetector] Loading PreRuntime from: /home/root/ai_models/yolov8s_pose_wo_post/preprocess
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [atgt] agent follow-target → 127.0.0.1:50014
+Dec 02 18:40:56 ubuntu xrce-agent-start[29238]: [2026-12-02 18:40:56.800] [console] [info] MERA 2.0 Runtime
+Dec 02 18:40:58 ubuntu xrce-agent-start[29238]: [YoloDetector] Model loaded. Outputs: 9
+Dec 02 18:40:58 ubuntu xrce-agent-start[29238]: [WARN] Unexpected output count=9. Postprocess may fail!
+Dec 02 18:40:58 ubuntu xrce-agent-start[29238]: [YoloDetector] Model and PreRuntime loaded successfully.
+Dec 02 18:40:58 ubuntu xrce-agent-start[29238]: [HandLM] Loading DRP-AI hand landmark model from: /home/root/ai_models/hand_landmark_drpai
+Dec 02 18:40:58 ubuntu xrce-agent-start[29238]: [HandLM] DRP-AI start address: 0x244000000
+Dec 02 18:40:58 ubuntu xrce-agent-start[29238]: [2026-12-02 18:40:58.764] [console] [info] MERA 1.0 (drp-tvm) Runtime
+Dec 02 18:40:58 ubuntu xrce-agent-start[29238]: terminate called after throwing an instance of 'tvm::runtime::InternalError'
+Dec 02 18:40:58 ubuntu xrce-agent-start[29238]:   what():  [18:40:58] /Storage/truong/mera2-runtime-main/build_v2h/_deps/drp_tvm-src/src/runtime/dso_library.cc:125:
+Dec 02 18:40:58 ubuntu xrce-agent-start[29238]: ---------------------------------------------------------------
+Dec 02 18:40:58 ubuntu xrce-agent-start[29238]: An error occurred during the execution of TVM.
+Dec 02 18:40:58 ubuntu xrce-agent-start[29238]: For more information, please see: https://tvm.apache.org/docs/errors.html
+Dec 02 18:40:58 ubuntu xrce-agent-start[29238]: ---------------------------------------------------------------
+Dec 02 18:40:58 ubuntu xrce-agent-start[29238]:   Check failed: (lib_handle_ != nullptr) is false: Failed to load dynamic shared library /home/root/ai_models/hand_landmark_drpai/deploy.so /home/root/ai_models/hand_landmark_drpai/deploy.so: cannot open shared object file: No such file or directory
+Dec 02 18:40:58 ubuntu xrce-agent-start[29238]: Stack trace:
+Dec 02 18:40:58 ubuntu xrce-agent-start[29238]:   [bt] (0) /lib/aarch64-linux-gnu/libdrp_tvm_rt.so(tvm::runtime::Backtrace[abi:cxx11]()+0x10) [0xffff91022580]
+Dec 02 18:40:58 ubuntu xrce-agent-start[29238]:   [bt] (1) /usr/bin/CustomXRCEAgent(tvm::runtime::detail::LogFatal::Entry::Finalize()+0x88) [0xaaaab6c849a8]
+Dec 02 18:40:58 ubuntu xrce-agent-start[29238]:   [bt] (2) /lib/aarch64-linux-gnu/libdrp_tvm_rt.so(tvm::runtime::DSOLibrary::Load(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0xec) [0xffff91042f1c]
+Dec 02 18:40:58 ubuntu xrce-agent-start[29238]:   [bt] (3) /lib/aarch64-linux-gnu/libdrp_tvm_rt.so(tvm::runtime::CreateDSOLibraryObject(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >)+0x60) [0xffff91042fb0]
+Dec 02 18:40:58 ubuntu xrce-agent-start[29238]:   [bt] (4) /lib/aarch64-linux-gnu/libdrp_tvm_rt.so(+0x6f9d4) [0xffff9101f9d4]
+Dec 02 18:40:58 ubuntu xrce-agent-start[29238]:   [bt] (5) /lib/aarch64-linux-gnu/libdrp_tvm_rt.so(tvm::runtime::Module::LoadFromFile(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0xfc) [0xffff91024d74]
+Dec 02 18:40:58 ubuntu xrce-agent-start[29238]:   [bt] (6) /usr/bin/CustomXRCEAgent(+0x99b50) [0xaaaab6c89b50]
+Dec 02 18:40:58 ubuntu xrce-agent-start[29238]:   [bt] (7) /usr/bin/CustomXRCEAgent(+0x90770) [0xaaaab6c80770]
+Dec 02 18:40:58 ubuntu xrce-agent-start[29238]:   [bt] (8) /usr/bin/CustomXRCEAgent(+0x838a0) [0xaaaab6c738a0]
+Dec 02 18:40:59 ubuntu systemd[1]: custom_xrce_agent.service: Main process exited, code=dumped, status=6/ABRT
+Dec 02 18:40:59 ubuntu systemd[1]: custom_xrce_agent.service: Failed with result 'core-dump'.
+Dec 02 18:40:59 ubuntu systemd[1]: custom_xrce_agent.service: Consumed 2.978s CPU time.
+Dec 02 18:41:03 ubuntu systemd[1]: custom_xrce_agent.service: Scheduled restart job, restart counter is at 123.
+root@ubuntu:~# grep -E '^(AI_CAMERA|CAM_WIDTH|CAM_HEIGHT|CAM_FPS|AI_MODEL|AI_MODEL_FALLBACK|HAND_MODEL|HAND_MODEL_YOLOX|TVM_NUM_THREADS|RZV_SHM_REQUIRED)=' /etc/default/custom_xrce_agent
+AI_CAMERA=/dev/video0
+CAM_WIDTH=640
+CAM_HEIGHT=480
+CAM_FPS=30
+AI_MODEL=/home/root/ai_models/yolov8s_pose_wo_post
+AI_MODEL_FALLBACK=/home/root/ai_models/yolov8n
+HAND_MODEL=/home/root/ai_models/hand_landmark_drpai
+TVM_NUM_THREADS=1
+root@ubuntu:~# v4l2-ctl -d /dev/video0 --list-formats-ext 
+ioctl: VIDIOC_ENUM_FMT
+	Type: Video Capture
+
+	[0]: 'YUYV' (YUYV 4:2:2)
+		Size: Discrete 640x480
+			Interval: Discrete 0.033s (30.000 fps)
+			Interval: Discrete 0.042s (24.000 fps)
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 160x120
+			Interval: Discrete 0.033s (30.000 fps)
+			Interval: Discrete 0.042s (24.000 fps)
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 176x144
+			Interval: Discrete 0.033s (30.000 fps)
+			Interval: Discrete 0.042s (24.000 fps)
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 320x176
+			Interval: Discrete 0.033s (30.000 fps)
+			Interval: Discrete 0.042s (24.000 fps)
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 320x240
+			Interval: Discrete 0.033s (30.000 fps)
+			Interval: Discrete 0.042s (24.000 fps)
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 352x288
+			Interval: Discrete 0.033s (30.000 fps)
+			Interval: Discrete 0.042s (24.000 fps)
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 432x240
+			Interval: Discrete 0.033s (30.000 fps)
+			Interval: Discrete 0.042s (24.000 fps)
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 544x288
+			Interval: Discrete 0.033s (30.000 fps)
+			Interval: Discrete 0.042s (24.000 fps)
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 640x360
+			Interval: Discrete 0.033s (30.000 fps)
+			Interval: Discrete 0.042s (24.000 fps)
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 752x416
+			Interval: Discrete 0.042s (24.000 fps)
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 800x448
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 800x600
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 864x480
+			Interval: Discrete 0.042s (24.000 fps)
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 960x544
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 960x720
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 1024x576
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 1184x656
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 1280x720
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+	[1]: 'MJPG' (Motion-JPEG, compressed)
+		Size: Discrete 640x480
+			Interval: Discrete 0.033s (30.000 fps)
+			Interval: Discrete 0.042s (24.000 fps)
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 160x120
+			Interval: Discrete 0.033s (30.000 fps)
+			Interval: Discrete 0.042s (24.000 fps)
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 176x144
+			Interval: Discrete 0.033s (30.000 fps)
+			Interval: Discrete 0.042s (24.000 fps)
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 320x176
+			Interval: Discrete 0.033s (30.000 fps)
+			Interval: Discrete 0.042s (24.000 fps)
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 320x240
+			Interval: Discrete 0.033s (30.000 fps)
+			Interval: Discrete 0.042s (24.000 fps)
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 352x288
+			Interval: Discrete 0.033s (30.000 fps)
+			Interval: Discrete 0.042s (24.000 fps)
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 432x240
+			Interval: Discrete 0.033s (30.000 fps)
+			Interval: Discrete 0.042s (24.000 fps)
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 544x288
+			Interval: Discrete 0.033s (30.000 fps)
+			Interval: Discrete 0.042s (24.000 fps)
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 640x360
+			Interval: Discrete 0.033s (30.000 fps)
+			Interval: Discrete 0.042s (24.000 fps)
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 752x416
+			Interval: Discrete 0.033s (30.000 fps)
+			Interval: Discrete 0.042s (24.000 fps)
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 800x448
+			Interval: Discrete 0.033s (30.000 fps)
+			Interval: Discrete 0.042s (24.000 fps)
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 800x600
+			Interval: Discrete 0.033s (30.000 fps)
+			Interval: Discrete 0.042s (24.000 fps)
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 864x480
+			Interval: Discrete 0.033s (30.000 fps)
+			Interval: Discrete 0.042s (24.000 fps)
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 960x544
+			Interval: Discrete 0.033s (30.000 fps)
+			Interval: Discrete 0.042s (24.000 fps)
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 960x720
+			Interval: Discrete 0.033s (30.000 fps)
+			Interval: Discrete 0.042s (24.000 fps)
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 1024x576
+			Interval: Discrete 0.033s (30.000 fps)
+			Interval: Discrete 0.042s (24.000 fps)
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 1184x656
+			Interval: Discrete 0.033s (30.000 fps)
+			Interval: Discrete 0.042s (24.000 fps)
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)
+		Size: Discrete 1280x720
+			Interval: Discrete 0.033s (30.000 fps)
+			Interval: Discrete 0.042s (24.000 fps)
+			Interval: Discrete 0.050s (20.000 fps)
+			Interval: Discrete 0.067s (15.000 fps)
+			Interval: Discrete 0.100s (10.000 fps)
+			Interval: Discrete 0.133s (7.500 fps)
+			Interval: Discrete 0.200s (5.000 fps)

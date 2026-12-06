@@ -1,0 +1,8 @@
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/hal/drivers/rzv_fsp/uart_openamp_backend.c:129:13:mavlink_rpmsg_unbind	8	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/include/openamp/rpmsg.h:149:19:rpmsg_send	16	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/hal/drivers/rzv_fsp/uart_openamp_backend.c:68:12:mavlink_rpmsg_callback	16	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/hal/drivers/rzv_fsp/uart_openamp_backend.c:139:5:rzv_uart_openamp_init	40	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/hal/drivers/rzv_fsp/uart_openamp_backend.c:213:5:rzv_uart_openamp_read	32	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/hal/drivers/rzv_fsp/uart_openamp_backend.c:262:5:rzv_uart_openamp_write	24	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/hal/drivers/rzv_fsp/uart_openamp_backend.c:315:6:rzv_uart_openamp_shutdown	16	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/hal/drivers/rzv_fsp/uart_openamp_backend.c:340:6:rzv_uart_openamp_print_status	24	static

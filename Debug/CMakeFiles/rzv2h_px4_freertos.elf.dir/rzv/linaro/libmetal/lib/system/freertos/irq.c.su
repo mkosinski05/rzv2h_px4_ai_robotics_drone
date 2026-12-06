@@ -1,0 +1,13 @@
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/fsp/inc/api/../../src/bsp/mcu/rzv2h/../all/cr/bsp_irq.h:154:22:R_BSP_IrqClearPending	0	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/fsp/inc/api/../../src/bsp/mcu/rzv2h/../all/cr/bsp_irq.h:266:22:R_BSP_IrqEnableNoClear	8	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/fsp/inc/api/../../src/bsp/mcu/rzv2h/../all/cr/bsp_irq.h:300:22:R_BSP_IrqEnable	8	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/fsp/inc/api/../../src/bsp/mcu/rzv2h/../all/cr/bsp_irq.h:323:22:R_BSP_IrqDisable	8	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/libmetal/include/metal/system/freertos/mutex.h:60:20:__metal_mutex_acquire	8	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/libmetal/lib/system/freertos/irq.c:249:14:metal_irq_save_disable	8	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/libmetal/lib/system/freertos/irq.c:254:6:metal_irq_restore_enable	8	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/libmetal/lib/system/freertos/irq.c:52:5:metal_irq_register	40	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/libmetal/lib/system/freertos/irq.c:160:13:metal_irq_delete_node	16	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/libmetal/lib/system/freertos/irq.c:170:5:metal_irq_unregister	56	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/libmetal/lib/system/freertos/irq.c:259:6:metal_irq_enable	8	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/libmetal/lib/system/freertos/irq.c:264:6:metal_irq_disable	8	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/libmetal/lib/system/freertos/irq.c:272:6:metal_irq_isr	24	static

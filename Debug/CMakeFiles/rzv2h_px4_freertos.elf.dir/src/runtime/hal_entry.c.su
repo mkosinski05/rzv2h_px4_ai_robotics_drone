@@ -1,0 +1,2 @@
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/src/runtime/hal_entry.c:16:6:vAssertCalled	32	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/src/runtime/hal_entry.c:51:6:R_BSP_WarmStart	8	static

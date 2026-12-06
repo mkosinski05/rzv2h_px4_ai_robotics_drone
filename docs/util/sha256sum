@@ -1,0 +1,7 @@
+# Build machine
+sha256sum Debug/rzv2h_px4_freertos_itcm.bin Debug/rzv2h_px4_freertos_sdram.bin
+
+# Drone Linux
+sha256sum /boot/cr8_data/rzv2h_px4_freertos_itcm.bin \
+          /boot/cr8_data/rzv2h_px4_freertos_sdram.bin
+ls -l /boot/cr8_data/*bin

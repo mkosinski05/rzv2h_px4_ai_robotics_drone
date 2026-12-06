@@ -1,0 +1,10 @@
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv_gen/hal_data.c:213:6:g_uart_gps_tx_transfer_callback	8	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv_gen/hal_data.c:359:6:g_uart_lidar_tx_transfer_callback	8	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv_gen/hal_data.c:505:6:g_uart_mav_tx_transfer_callback	8	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv_gen/hal_data.c:225:6:g_uart_gps_rx_transfer_callback	8	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv_gen/hal_data.c:371:6:g_uart_lidar_rx_transfer_callback	8	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv_gen/hal_data.c:517:6:g_uart_mav_rx_transfer_callback	8	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv_gen/hal_data.c:1208:6:vPortSetupTimerInterrupt	16	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv_gen/hal_data.c:1221:6:vPortConfigureTimerForRunTimeStatus_fsp_unused	16	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv_gen/hal_data.c:1236:15:ulGetRunTimeCounterValue_fsp_unused	16	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv_gen/hal_data.c:1264:6:g_hal_init	8	static

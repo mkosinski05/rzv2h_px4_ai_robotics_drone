@@ -1,0 +1,12 @@
+# build/cache cruft anywhere under board/
+__pycache__/
+*.pyc
+ca55/agent/build_platform/
+ca55/agent/build_micro_xrce_canonical/
+ca55/ros2_ws/build/
+ca55/ros2_ws/install/
+ca55/ros2_ws/log/
+# native colcon build (px4_msgs prebuilt pipeline) — outputs only
+ca55/ros2_ws_native/build/
+ca55/ros2_ws_native/install/
+ca55/ros2_ws_native/log/

@@ -1,0 +1,174 @@
+# /etc/default/custom_xrce_agent
+# Loaded by custom_xrce_agent.service via EnvironmentFile=
+# All parameters are runtime-tunable — no rebuild needed after changing this file.
+
+# ── Video destinations ──────────────────────────────────────────────────────
+# QGC_IP_CANDIDATES: full list of possible QGC host IPs, comma-separated.
+# On every service start, xrce_agent_start.sh pings each IP in parallel and
+# passes only the reachable ones to multiudpsink.  Unreachable IPs are silently
+# skipped — they never stall the encoder or degrade video on the live hosts.
+#
+# Add all machines that may ever run QGC; only the ones currently online matter.
+# Hotspot gateways (always 10.42.0.1 for Linux nmcli, 192.168.137.1 for Windows Mobile Hotspot)
+# are listed first so indoor/outdoor switching requires no config change on RDK.
+#
+# Scenarios (active dest listed; add more to QGC_IP_CANDIDATES to re-enable):
+#   TP-Link TL-MR3020 (SSID: TP-Link_AB80) — board: 192.168.1.100   <- active
+#     192.168.1.101  laptop (QGC)
+#     192.168.1.103  desktop PC (wlp5s0, QGC)
+#   Probe pings both; only reachable IPs receive the stream.
+#   --- additional candidates (re-add to QGC_IP_CANDIDATES below to re-enable) ---
+#   10.42.0.1         desktop Linux hotspot  (wlp5s0 nmcli shared) — legacy
+#   10.42.0.251       iPhone on rdk-net (VLC viewer)
+#   192.168.137.1     EliteBook Win10 Mobile Hotspot gateway
+# Keeping the list short reduces multiudpsink fan-out load — many dests with
+# offline hosts can backpressure the encoder and cause stream lag.
+QGC_IP_CANDIDATES=192.168.1.10
+
+# QGC_PROBE_ENABLED: enable ping-and-filter of QGC_IP_CANDIDATES before
+# starting the agent. Disabled by default (=0) for fastest cold-boot stream
+# visibility — multiudpsink fans UDP packets to all candidates and the
+# kernel silently drops sends to unreachable destinations. Set to 1 only if
+# you want diagnostic logs ("QGC X → online/offline") at startup. With probe
+# disabled the QGC_PROBE_TIMEOUT_S / QGC_PROBE_RETRY_TIMEOUT_S settings below
+# have no effect.
+QGC_PROBE_ENABLED=0
+
+# QGC_PROBE_TIMEOUT_S: seconds to wait for each ping reply (default: 2).
+# Only applies when QGC_PROBE_ENABLED=1. All candidates are probed in
+# parallel, so total startup delay = QGC_PROBE_TIMEOUT_S (not N × it).
+QGC_PROBE_TIMEOUT_S=2
+
+# QGC_PROBE_RETRY_TIMEOUT_S: max seconds to retry the full probe if ALL
+# candidates come back offline on the first sweep. Only applies when
+# QGC_PROBE_ENABLED=1. Probe repeats every 5s until at least one candidate
+# is reachable or this timeout is hit, then the agent starts anyway (with
+# video stream disabled if still no live IP). Set to 0 to disable retry.
+QGC_PROBE_RETRY_TIMEOUT_S=30
+
+# QGC_WIFI_WAIT_S: seconds to wait for wlu1 default route before the WiFi
+# gateway override check runs. Set to 0 (default) to stream immediately to all
+# CANDIDATES — kernel drops packets to unreachable IPs silently, so this is safe.
+# A non-zero value delays agent start by that many seconds at boot (stream blocked
+# until WiFi associates), which is almost never worth the tradeoff. The gateway
+# override feature (stream only to AP when on hotspot) still works on the second
+# boot attempt or if WiFi associates before this service starts.
+QGC_WIFI_WAIT_S=0
+
+# QGC_IP: legacy override — used only when QGC_IP_CANDIDATES is NOT set.
+# Leave blank (or remove) when using QGC_IP_CANDIDATES above.
+QGC_IP=
+
+# ── Encoder ────────────────────────────────────────────────────────────────
+# QGC_BITRATE: encoder target bitrate in bits/s
+#   H.265 (HEVC) uses ~50% less bandwidth than H.264 at equal visual quality.
+#   2000000 (2 Mbps)  — H.265 default; visual quality ≈ H.264 @ 4 Mbps
+#   4000000 (4 Mbps)  — excellent H.265; broadcast-grade indoors
+#   6000000 (6 Mbps)  — H.265 broadcast; reserve for 802.11ac 5GHz only
+QGC_BITRATE=2000000
+
+# QGC_CODEC: h264 (default) or h265 (HEVC — ~50% less bandwidth, same visual quality)
+#   h265 requires QGC ≥ v4.x: Application Settings → Video → UDP H.265 Video Stream
+QGC_CODEC=h265
+
+# STREAM_FPS_DIV: stream every Nth camera frame (AI inference always runs at full CAM_FPS)
+#   1 — full framerate (default)
+#   2 — half framerate (15fps at 30fps camera) — use on 2.4GHz WiFi or to free CPU for SLAM
+STREAM_FPS_DIV=1
+
+# QGC_IDR_INTERVAL: IDR (keyframe) every N frames in the H.264/H.265 stream.
+#   Shorter interval = faster recovery in QGC after a dropped RTP packet (less freeze).
+#   Overhead: IDR frames are ~5-10x larger, raising average bitrate slightly.
+#   5  — default; ~167ms at 30fps; good balance for 5GHz WiFi
+#   3  — recommended for 2.4GHz (congested, higher packet loss) — ~100ms freeze max
+#   15 — original hardcoded value (500ms freeze max — too long for lossy WiFi)
+QGC_IDR_INTERVAL=3
+
+# ── Local recording ────────────────────────────────────────────────────────
+# Tee the same encoded H.264/H.265 stream that goes to QGC into MP4 segments
+# on local storage. No extra encoder, no extra CPU; the file contains the
+# exact bitstream QGC receives (so file quality scales with QGC_BITRATE).
+#
+# QGC_RECORD_DIR     — root directory for recordings. A "YYYYMMDD-HHMMSS/"
+#                      subdir is appended per agent run so segments from
+#                      different sessions never overwrite each other.
+#                      Leave commented out (empty) to disable recording.
+# QGC_RECORD_SEG_S   — MP4 file rotation interval in seconds. Smaller =
+#                      more files but each survives an unclean shutdown.
+#                      60s default ≈ 15 MB per file at 2 Mbps.
+# QGC_RECORD_MAX     — bounded ring of segments per run (0 = keep all,
+#                      DANGEROUS — disk fills silently across long sessions /
+#                      agent restarts). Default 60 = one hour of footage at
+#                      60s segments. Raise only if you actively prune
+#                      /ros2-data/recordings.
+# Recording is arm-gated by rec_trigger_node (qgc_track_bridge): the agent
+# only writes to disk while VehicleStatus.arming_state == ARMED. Comment
+# out QGC_RECORD_DIR to disable recording entirely.
+QGC_RECORD_DIR=/ros2-data/recordings
+QGC_RECORD_SEG_S=60
+QGC_RECORD_MAX=60
+
+# ── Agent tuning ────────────────────────────────────────────────────────────
+# XRCE_VERBOSITY: agent log level passed as -v <N>
+#   0 = off   1 = error (default — production)   4 = info   6 = debug (very verbose)
+# WARNING: levels ≥ 4 produce hundreds of log lines/second and degrade video!
+XRCE_VERBOSITY=1
+
+# XRCE_COMM_CORE: RPMsg/UIO channel index for the OpenAMP RPC bridge (passed as
+# `-c <N>` to CustomXRCEAgent). Selects ids[N] = {channel, mbx_target} which
+# determines which rsc_table entry the CA55 agent uses for the virtio handshake.
+# ids[N].channel MUST match the rsc_table index that CR8's openamp_background_init_task
+# polls — CR8 always polls resources[0] at CFG_RSCTBL_MEM_PA (0x42F00000), so we
+# must use an ids entry with channel=0 (even index: 0, 2, or 4).
+# ids[2] = {channel=0, target=UIO_RECEIVER2} — channel 0 on receiver2. Correct.
+# WARNING: setting this to an odd index (1, 3, 5) selects channel=1 (rsc_table[1]),
+#   which CR8 never polls → DRIVER_OK never seen → bridge never connects.
+XRCE_COMM_CORE=2
+
+# ── Camera ─────────────────────────────────────────────────────────────────
+AI_CAMERA=/dev/video0
+CAM_WIDTH=640
+CAM_HEIGHT=480
+CAM_FPS=30
+
+# ── AI model ───────────────────────────────────────────────────────────────
+# AI_MODEL: primary model — YOLOv8s-pose (17 keypoints). Used by gesture
+#   classifier (needs keypoints) and active-track/follower (uses bbox only,
+#   compatible with both model types).
+# AI_MODEL_FALLBACK: detection-only model, used if AI_MODEL dir is missing
+#   or corrupt. Gesture classifier will output NONE (no keypoints) but
+#   active-track and follower continue to work.
+AI_MODEL=/home/root/ai_models/yolov8s_pose_wo_post
+AI_MODEL_FALLBACK=/home/root/ai_models/yolov8n
+
+# Hand landmark (MediaPipe 21 keypoints, MERA1) - needed for the hand demo
+HAND_MODEL=/home/root/ai_models/hand_landmark_drpai
+
+# TVM_NUM_THREADS: MANDATORY=1 (platform rule). The DRP-AI TVM runtime otherwise spawns a
+# busy-wait thread pool across all CA55 cores; with two models loaded (pose + hand landmark)
+# the pools oversubscribe the cores (~70% sys CPU, video encode starved → QGC lag). Pinning to
+# 1 keeps CPU near baseline. NOTE: this is platform-wide for any RZ/V2H DRP-AI agent — the env
+# template ideally lives in the platform repo, not per-product.
+TVM_NUM_THREADS=1
+
+# ── Overlay toggles ─────────────────────────────────────────────────────────
+# On-stream overlays the agent draws before H.264/H.265 encode. Read once at
+# startup (truthy = 1/t/y); changing them here needs a service restart:
+#   systemctl restart custom_xrce_agent
+# Runtime toggle WITHOUT restart (from QGC / an app over a UDP control socket)
+# is a planned follow-up — not wired yet.
+#   DRAW_POSE — person pose skeleton overlay.   Default 0 (OFF).
+#   DRAW_HAND — hand 21-keypoint overlay (gesture control input). Default 1 (ON).
+# Person bounding boxes and the lock overlay are always drawn (not gated here).
+#DRAW_POSE=0
+#DRAW_HAND=1
+
+# ── Phase 2 SHM fast path ──────────────────────────────────────────────────
+# RZV_SHM_REQUIRED is intentionally NOT set here.  Default is non-fatal:
+# if SHM init fails the agent continues UDP-only so QGC/active-track still
+# work.  To require SHM (and exit(1) on failure so systemd restarts both
+# services), install the drop-in:
+#   custom_xrce_agent.service.d/ros2-gesture-shm.conf
+# That drop-in also adds Wants=ros2-gesture.service so the gesture pipeline
+# restarts automatically whenever the agent restarts.
+# RZV_SHM_REQUIRED=1   # ← set by drop-in, not here

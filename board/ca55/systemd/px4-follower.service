@@ -1,0 +1,25 @@
+[Unit]
+Description=PX4 Drone Human Follower Node
+After=active-track.service
+Requires=active-track.service
+# Mutually exclusive with the hand-gesture demo (both publish /fmu/in/* setpoints).
+Conflicts=hand_attitude.service
+
+[Service]
+Type=simple
+User=root
+# CPU1 — control loop core. Shared with general ROS 2 work (planner, nav,
+# extra sensor drivers) but not with inference (CPU2) or DDS bridge (CPU3).
+CPUAffinity=1
+Environment=HOME=/home/root
+Environment=ROS_LOG_DIR=/home/root/.ros/log
+Environment=ROS_DOMAIN_ID=0
+Environment=FASTDDS_DEFAULT_PROFILES_FILE=/home/root/fastdds_lo.xml
+ExecStart=/bin/bash -c 'source /opt/ros/jazzy/setup.bash && source /home/root/ros2_ws/install/setup.bash && exec /home/root/ros2_ws/install/lib/px4_follower/px4_follower_node --ros-args --params-file /home/root/ros2_ws/install/share/px4_follower/config/px4_follower.yaml'
+Restart=on-failure
+RestartSec=5
+KillSignal=SIGINT
+TimeoutStopSec=10
+
+[Install]
+WantedBy=multi-user.target

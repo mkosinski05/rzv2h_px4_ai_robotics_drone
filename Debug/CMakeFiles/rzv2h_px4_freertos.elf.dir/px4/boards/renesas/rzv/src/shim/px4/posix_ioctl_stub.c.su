@@ -1,0 +1,4 @@
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/shim/px4/posix_ioctl_stub.c:45:18:extract_argument	8	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/shim/px4/posix_ioctl_stub.c:57:12:handle_socket_ioctl	48	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/shim/px4/posix_ioctl_stub.c:93:12:handle_remote_fs_ioctl	56	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/shim/px4/posix_ioctl_stub.c:135:5:ioctl	60	static

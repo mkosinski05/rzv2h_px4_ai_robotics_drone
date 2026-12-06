@@ -1,0 +1,1 @@
+cmd='/usr/bin/cmake;-G;Ninja;-DCMAKE_TOOLCHAIN_FILE=/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/cross.cmake;-DCMAKE_BUILD_TYPE=Debug;-DCMAKE_INSTALL_LIBDIR=lib;-DPX4_BUILD_LIB_ONLY=ON;-DPX4_BOARD=renesas_rzv_default;-DCONFIG=renesas_rzv_default;-DRZV_MAVLINK_USE_OPENAMP=OFF;-GNinja;-S;<SOURCE_DIR><SOURCE_SUBDIR>;-B;<BINARY_DIR>'

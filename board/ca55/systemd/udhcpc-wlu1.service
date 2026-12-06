@@ -1,0 +1,24 @@
+[Unit]
+Description=DHCP client for wlu1 (WiFi)
+# Before=multi-user.target ensures DHCP negotiation is already underway before
+# the login prompt (getty) appears. Without this the service starts concurrently
+# with multi-user.target and WiFi only gets an IP ~11s after login — causing
+# QGC video to appear late.  wpa_supplicant is pulled in earlier via Requires.
+After=wpa_supplicant-wlu1.service
+Requires=wpa_supplicant-wlu1.service
+Before=multi-user.target
+
+[Service]
+Type=simple
+# Wait for the WiFi link to actually come up before launching udhcpc.
+# Replaces the old hardcoded "sleep 8" — that wasted ~4 s on every boot
+# when WiFi associates faster than 8 s (the common case once
+# wpa_supplicant has freq_list= configured to skip DFS scans).
+# Polls every 100 ms, max 6 s, then falls through (udhcpc will retry).
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 60); do ip link show wlu1 | grep -q "state UP" && exit 0; sleep 0.1; done; exit 0'
+ExecStart=/sbin/udhcpc -i wlu1 -f -S
+Restart=on-failure
+RestartSec=15
+
+[Install]
+WantedBy=multi-user.target

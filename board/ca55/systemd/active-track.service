@@ -1,0 +1,30 @@
+[Unit]
+Description=ActiveTrack Pipeline (detection_bridge + tracker + selector)
+After=custom_xrce_agent.service
+Requires=custom_xrce_agent.service
+# Mutually exclusive with the hand-gesture demo (both publish /fmu/in/* setpoints). Belt-and-
+# suspenders alongside the demo-arbiter: starting either stack stops the other.
+Conflicts=hand_attitude.service
+
+[Service]
+Type=simple
+User=root
+# CPU2 — inference core. The three child binaries inherit this cpuset.
+CPUAffinity=2
+Environment=ROS_DOMAIN_ID=0
+Environment=FASTDDS_DEFAULT_PROFILES_FILE=/home/root/fastdds_lo.xml
+# Wait for the agent's DDS discovery to settle before bringing nodes up
+# (Requires=/After= guarantees agent is started, but DDS readiness lags).
+ExecStartPre=/bin/sleep 4
+# Bringup script handles ROS 2 env sourcing then spawns the 3 nodes.
+# (rzv2h_bringup_drone/active_track.launch.py now defaults to detection_bridge_node and
+# is an equivalent alternative; this unit keeps the lightweight script-based bringup.)
+ExecStart=/usr/bin/start_active_track.sh
+Restart=on-failure
+RestartSec=5
+KillMode=control-group
+KillSignal=SIGINT
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,33 @@
+[Unit]
+Description=Custom XRCE-DDS Agent (OpenAMP/RPMsg bridge CR8 <-> ROS2)
+# Start as early as possible so the QGC video stream comes up before getty
+# (login prompt) and other multi-user.target services.
+#   DefaultDependencies=no — opt out of implicit After=basic.target so we can
+#                            run before basic.target ourselves.
+#   After=sysinit.target   — rootfs mounted, /home/root/agent_libs available,
+#                            UIO devices probed.
+#   Before=basic.target    — race the rest of basic.target / multi-user.target.
+# Network is intentionally NOT a dependency: GStreamer multiudpsink tolerates
+# a down route (sends are kernel-dropped silently) and starts emitting frames
+# the instant the WiFi link comes up.
+DefaultDependencies=no
+After=sysinit.target
+Before=basic.target
+Conflicts=shutdown.target
+Before=shutdown.target
+
+[Service]
+Type=simple
+User=root
+EnvironmentFile=-/etc/default/custom_xrce_agent
+
+# xrce_agent_start.sh probes QGC_IP_CANDIDATES in parallel, passes only live IPs
+# to the agent, and execs CustomXRCEAgent — so this service owns the agent PID.
+ExecStart=/usr/bin/xrce-agent-start
+Restart=on-failure
+RestartSec=3
+KillSignal=SIGINT
+TimeoutStopSec=10
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,4 @@
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/fsp/inc/api/../../src/bsp/mcu/rzv2h/../all/cr/bsp_cache.h:52:22:bsp_cache_operate_all	36	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/shim/px4/cache_shim.c:18:6:R_BSP_CacheEnable	0	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/shim/px4/cache_shim.c:25:6:R_BSP_CacheDisable	0	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/shim/px4/cache_shim.c:31:6:R_BSP_CacheInvalidate	8	static

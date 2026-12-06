@@ -1,0 +1,16 @@
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/rpmsg/rpmsg_virtio.c:423:13:rpmsg_virtio_tx_callback	0	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/rpmsg/rpmsg_virtio.c:234:12:rpmsg_virtio_wait_remote_ready	8	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/libmetal/include/metal/system/freertos/mutex.h:60:20:__metal_mutex_acquire	8	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/rpmsg/rpmsg_virtio.c:274:12:_rpmsg_virtio_get_buffer_size	8	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/rpmsg/rpmsg_virtio.c:505:12:rpmsg_virtio_ns_callback	56	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/rpmsg/rpmsg_virtio.c:73:13:rpmsg_virtio_return_buffer	40	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/rpmsg/rpmsg_virtio.c:114:12:rpmsg_virtio_enqueue_buffer	24	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/rpmsg/rpmsg_virtio.c:196:15:rpmsg_virtio_get_rx_buffer	24	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/rpmsg/rpmsg_virtio.c:436:13:rpmsg_virtio_rx_callback	40	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/rpmsg/rpmsg_virtio.c:33:19:rpmsg_virtio_shm_pool_get_buffer	4	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/rpmsg/rpmsg_virtio.c:156:15:rpmsg_virtio_get_tx_buffer	24	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/rpmsg/rpmsg_virtio.c:324:12:rpmsg_virtio_send_offchannel_raw	64	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/rpmsg/rpmsg_virtio.c:50:6:rpmsg_virtio_init_shm_pool	0	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/rpmsg/rpmsg_virtio.c:572:5:rpmsg_virtio_get_buffer_size	8	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/rpmsg/rpmsg_virtio.c:590:5:rpmsg_init_vdev	64	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/rpmsg/rpmsg_virtio.c:739:6:rpmsg_deinit_vdev	8	static

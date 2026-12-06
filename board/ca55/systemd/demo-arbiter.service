@@ -1,0 +1,8 @@
+[Unit]
+Description=RZ/V2H demo arbiter — start/stop the setpoint-publisher stack for the selected demo
+# Triggered by demo-arbiter.path on /run/rzv2h/demo_mode changes. Oneshot: run mapping, exit.
+After=custom_xrce_agent.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/demo-arbiter.sh

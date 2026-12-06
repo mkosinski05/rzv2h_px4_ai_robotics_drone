@@ -1,0 +1,13 @@
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/libmetal/include/metal/utilities.h:119:28:metal_bitmap_next_clear_bit	0	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/rpmsg/rpmsg.c:26:17:rpmsg_get_address	16	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/rpmsg/rpmsg.c:50:13:rpmsg_release_address	0	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/rpmsg/rpmsg.c:69:12:rpmsg_is_address_set	0	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/rpmsg/rpmsg.c:92:12:rpmsg_set_address	0	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/rpmsg/rpmsg.c:216:13:rpmsg_unregister_endpoint	8	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/libmetal/include/metal/system/freertos/mutex.h:60:20:__metal_mutex_acquire	8	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/rpmsg/rpmsg.c:120:5:rpmsg_send_offchannel_raw	24	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/rpmsg/rpmsg.c:144:5:rpmsg_send_ns_message	64	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/rpmsg/rpmsg.c:163:25:rpmsg_get_endpoint	32	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/rpmsg/rpmsg.c:235:5:rpmsg_register_endpoint	0	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/rpmsg/rpmsg.c:244:5:rpmsg_create_ept	32	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/rpmsg/rpmsg.c:318:6:rpmsg_destroy_ept	16	static

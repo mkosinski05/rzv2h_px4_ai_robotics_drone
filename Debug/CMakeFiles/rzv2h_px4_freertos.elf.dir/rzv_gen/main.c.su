@@ -1,0 +1,5 @@
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv_gen/main.c:42:6:rtos_startup_err_callback_internal	0	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv_gen/main.c:52:6:rtos_startup_common_init	8	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv_gen/main.c:92:5:main	8	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv_gen/main.c:135:22:vApplicationGetIdleTaskMemory	0	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv_gen/main.c:161:22:vApplicationGetTimerTaskMemory	0	static

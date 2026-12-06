@@ -1,0 +1,5 @@
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/shim/px4/posix_termios_stubs.cpp:30:5:int cfsetispeed(termios*, speed_t)	0	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/shim/px4/posix_termios_stubs.cpp:43:5:int cfsetospeed(termios*, speed_t)	0	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/shim/px4/posix_termios_stubs.cpp:54:5:int tcgetattr(int, termios*)	0	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/shim/px4/posix_termios_stubs.cpp:74:5:int tcsetattr(int, int, const termios*)	0	static
+/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/shim/px4/posix_termios_stubs.cpp:89:5:int tcflush(int, int)	8	static

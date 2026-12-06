@@ -1,0 +1,13 @@
+[Unit]
+Description=Lock CA55 cores to performance governor (eliminate DVFS jitter)
+DefaultDependencies=no
+After=sysinit.target
+Before=basic.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'for c in /sys/devices/system/cpu/cpu[0-3]/cpufreq/scaling_governor; do echo performance > "$c"; done'
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

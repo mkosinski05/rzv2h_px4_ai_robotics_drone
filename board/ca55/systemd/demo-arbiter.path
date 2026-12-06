@@ -1,0 +1,13 @@
+[Unit]
+Description=Watch /run/rzv2h/demo_mode and re-run the demo arbiter on change
+After=custom_xrce_agent.service
+
+[Path]
+# qgc_track_bridge writes the file atomically (temp + rename), so PathModified fires on the
+# rename-into-place. On boot the first DMOD write also triggers this → the arbiter enforces the
+# current demo without needing a separate boot-time run.
+PathModified=/run/rzv2h/demo_mode
+Unit=demo-arbiter.service
+
+[Install]
+WantedBy=multi-user.target

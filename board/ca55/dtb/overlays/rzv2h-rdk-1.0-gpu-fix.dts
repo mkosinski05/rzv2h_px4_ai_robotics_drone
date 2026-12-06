@@ -1,0 +1,20 @@
+/*
+ * Restore the stock Mali GPU clock names on the CR8 custom DTB.
+ *
+ * r9a09g057h4-rdk-ver1-disabled-spi-gpt-serial-i2c-canfd.dtb names the GPU clocks
+ * "gpu_clk"/"gpu_axi_clk"/"gpu_ace_clk" and adds a power-domains entry; the Ubuntu 24.04
+ * image's kernel expects "gpu"/"bus"/"bus_ace" and no power domain (see
+ * docs/DTB_GPU_OVERLAY.md). An overlay can override a property but cannot delete one, so the
+ * stray power-domains property is removed by "fdt rm" in uEnv.txt (apply_ov_gpu).
+ */
+/dts-v1/;
+/plugin/;
+
+/ {
+	fragment@0 {
+		target-path = "/soc/gpu@14850000";
+		__overlay__ {
+			clock-names = "gpu", "bus", "bus_ace";
+		};
+	};
+};
