@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ssh *)",
+      "Bash(timeout * ssh *)"
+    ]
+  },
+  "sandbox": {
+    "enabled": false
+  }
+}

@@ -1,0 +1,255 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build",
+      "type": "shell",
+      "command": "bash",
+      "args": [
+        "-c",
+        "${workspaceFolder}/compile.sh build --jobs 4 && cmake --build ${workspaceFolder}/Debug --target memory_layout_check"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "silent",
+        "focus": false,
+        "panel": "shared",
+        "clear": true
+      },
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Rebuild",
+      "type": "shell",
+      "command": "bash",
+      "args": [
+        "-c",
+        "${workspaceFolder}/compile.sh rebuild --jobs 4 && cmake --build ${workspaceFolder}/Debug --target memory_layout_check"
+      ],
+      "group": "build",
+      "presentation": {
+        "echo": true,
+        "reveal": "silent",
+        "focus": false,
+        "panel": "shared",
+        "clear": true
+      },
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Show ccache stats",
+      "type": "shell",
+      "command": "ccache",
+      "args": ["--show-stats"],
+      "group": "build",
+      "presentation": {
+        "echo": true,
+        "reveal": "silent",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      // J-Link GDB server for ATTACHING to the CR8 that U-Boot already started.
+      // Mirrors e2 studio "Debug_Flat": J-Link on USB, SWD, device R9A09G057H44_R8_0,
+      // no reset (-uNoReset= 1). -nohalt: do not stop the CPU when the server connects.
+      // The J-Link talks USB/SWD; gdb reaches this server on 127.0.0.1:2331 (same PC only).
+      "label": "CR8: J-Link GDB Server (attach)",
+      "type": "process",
+      "command": "/opt/SEGGER/JLink/JLinkGDBServer",
+      "args": [
+        "-nogui",
+        "-select", "USB",
+        "-device", "R9A09G057H44_R8_0",
+        "-if", "SWD",
+        "-speed", "4000",
+        "-noreset",
+        "-nohalt",
+        "-port", "2331",
+        "-swoport", "2332",
+        "-telnetport", "2333",
+        "-RTTTelnetPort", "19021",
+        "-LocalhostOnly", "1"
+      ],
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "jlink-gdb-server",
+        "pattern": {
+          "regexp": "^__JLINK_NEVER_MATCHES__$",
+          "file": 1,
+          "location": 2,
+          "message": 3
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "(SEGGER J-Link GDB Server|Connecting to J-Link)",
+          "endsPattern": "Waiting for GDB connection"
+        }
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "dedicated"
+      }
+    },
+    {
+      // Linux truncates process names to 15 chars: JLinkGDBServerCLExe -> JLinkGDBServerC.
+      "label": "CR8: Stop J-Link GDB Server",
+      "type": "shell",
+      "command": "pkill -x JLinkGDBServerC; sleep 1; true",
+      "presentation": {
+        "echo": false,
+        "reveal": "silent",
+        "focus": false,
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+    {
+      // Kills any leftover server (holds port 2331), then starts a fresh one.
+      "label": "CR8: Restart J-Link GDB Server (attach)",
+      "dependsOn": [
+        "CR8: Stop J-Link GDB Server",
+        "CR8: J-Link GDB Server (attach)"
+      ],
+      "dependsOrder": "sequence",
+      "problemMatcher": []
+    },
+    {
+      // PX4 log over SEGGER RTT. Reconnects automatically.
+      "label": "CR8: RTT Console",
+      "type": "shell",
+      "command": "while true; do if nc -z 127.0.0.1 19021 2>/dev/null; then echo '[RTT] connected'; nc 127.0.0.1 19021; echo '[RTT] disconnected, retrying'; else echo '[RTT] waiting for J-Link RTT on 127.0.0.1:19021 - start task CR8: J-Link GDB Server (attach) or the F5 attach config first'; sleep 3; fi; sleep 1; done",
+      "isBackground": true,
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "dedicated"
+      },
+      "problemMatcher": []
+    },
+    {
+      // Plain-terminal attach test, no VS Code debugger involved. Start the server
+      // task first. If this connects (shows a PC/backtrace), J-Link + gdb are fine.
+      "label": "CR8: Attach test (gdb in terminal)",
+      "type": "process",
+      "command": "/home/zkmike/.eclipse/com.renesas.platform_1458492943/DebugComp/RZ/arm-none-eabi-gdb",
+      "args": [
+        "-nx",
+        "${workspaceFolder}/Debug/rzv2h_px4_freertos.elf",
+        "-ex", "set pagination off",
+        "-ex", "target remote 127.0.0.1:2331",
+        "-ex", "info registers pc cpsr",
+        "-ex", "bt 10"
+      ],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated"
+      },
+      "problemMatcher": []
+    },
+    {
+      // Read-only snapshot of the running CR8: driver instances, BNO055 perf
+      // counters, I2C error state, every FreeRTOS task + where it waits, verdict.
+      // Starts a fresh no-reset/no-halt J-Link server, halts the CPU for a few
+      // seconds to read memory, then detaches (CR8 keeps running).
+      "label": "CR8: Diagnose BNO055 (gdb snapshot)",
+      "type": "process",
+      "command": "/home/zkmike/.eclipse/com.renesas.platform_1458492943/DebugComp/RZ/arm-none-eabi-gdb",
+      "args": [
+        "-batch",
+        "-nx",
+        "${workspaceFolder}/Debug/rzv2h_px4_freertos.elf",
+        "-ex", "set pagination off",
+        "-ex", "target remote 127.0.0.1:2331",
+        "-x", "${workspaceFolder}/tools/debug/cr8_bno055_diag.py"
+      ],
+      "dependsOn": ["CR8: Restart J-Link GDB Server (attach)"],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      // ---- Log-level build variants (compile.sh) -----------------------------
+      // Normal       : default log macros. PX4_ERR/WARN/INFO + DEVICE_LOG print,
+      //                PX4_DEBUG and DEVICE_DEBUG are silent. Same as "Build".
+      // DeviceDebug  : adds DEVICE_DEBUG output (RZV_DEVICE_DEBUG_ENABLED=1).
+      //                DEVICE_LOG was already printed in Normal.
+      // FullDebug    : DeviceDebug + PX4 DEBUG_BUILD macros (PX4_DEBUG prints too,
+      //                PX4_INFO adds file:line).
+      // Variants use "rebuild" (the flags change every object) and set
+      // RZV_FW_GATE_OVERRIDE=1 because their image size differs from the reference.
+      // Those builds must not be used for flight.
+      "label": "CR8 Build: Normal",
+      "type": "shell",
+      "command": "bash",
+      "args": ["${workspaceFolder}/compile.sh", "rebuild"],
+      "options": {
+        "env": {
+          "TOOLCHAIN_BASE_PATH": "/opt/toolchains/gcc_arm/13_3-Rel1",
+          "RZV_SKIP_CA55_AGENT": "ON",
+          "CMAKE_BUILD_TYPE": "Debug",
+          "NINJA_JOBS": "4",
+          "RZV_LOG_DEFINES": "",
+          "PATH": "/opt/toolchains/gcc_arm/13_3-Rel1/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin:${env:PATH}"
+        }
+      },
+      "group": "build",
+      "presentation": { "echo": true, "reveal": "always", "focus": false, "panel": "shared", "clear": true },
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "CR8 Build: DeviceDebug",
+      "type": "shell",
+      "command": "bash",
+      "args": ["${workspaceFolder}/compile.sh", "rebuild"],
+      "options": {
+        "env": {
+          "TOOLCHAIN_BASE_PATH": "/opt/toolchains/gcc_arm/13_3-Rel1",
+          "RZV_SKIP_CA55_AGENT": "ON",
+          "CMAKE_BUILD_TYPE": "Debug",
+          "NINJA_JOBS": "4",
+          "RZV_FW_GATE_OVERRIDE": "1",
+          "RZV_LOG_DEFINES": "-DRZV_DEVICE_DEBUG_ENABLED=1",
+          "PATH": "/opt/toolchains/gcc_arm/13_3-Rel1/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin:${env:PATH}"
+        }
+      },
+      "group": "build",
+      "presentation": { "echo": true, "reveal": "always", "focus": false, "panel": "shared", "clear": true },
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "CR8 Build: FullDebug",
+      "type": "shell",
+      "command": "bash",
+      "args": ["${workspaceFolder}/compile.sh", "rebuild"],
+      "options": {
+        "env": {
+          "TOOLCHAIN_BASE_PATH": "/opt/toolchains/gcc_arm/13_3-Rel1",
+          "RZV_SKIP_CA55_AGENT": "ON",
+          "CMAKE_BUILD_TYPE": "Debug",
+          "NINJA_JOBS": "4",
+          "RZV_FW_GATE_OVERRIDE": "1",
+          "RZV_LOG_DEFINES": "-DDEBUG_BUILD -DRZV_DEVICE_DEBUG_ENABLED=1",
+          "PATH": "/opt/toolchains/gcc_arm/13_3-Rel1/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/bin:${env:PATH}"
+        }
+      },
+      "group": "build",
+      "presentation": { "echo": true, "reveal": "always", "focus": false, "panel": "shared", "clear": true },
+      "problemMatcher": ["$gcc"]
+    }
+  ]
+}
