@@ -1,0 +1,50 @@
+.settings/*
+!.settings/language.settings.xml
+Debug/*
+!Debug/memory_regions.ld
+build/
+Micro-XRCE-DDS-Client
+CustomXRCEAgent
+*.o
+*.so
+*.a
+*.d
+# systemd drop-in directories (conventional .d suffix) are NOT build artefacts
+*.out
+*.exe
+*.class
+*.jar
+*.war
+*.ear
+*.dll
+*.dylib
+*.pdb
+*.idb
+*.ilk
+*.log
+*.tmp
+*.swp
+*.swo
+*.DS_Store
+mavlink-*
+pymavlink-*
+*.elf
+*.bin
+*.srec
+*.map
+
+# External SDK symlink — each developer creates this locally (not committed)
+rzv_drp-ai_tvm
+
+# Poky/Yocto SDK installers — >1 GB, vendored binaries; never commit (obtain from Renesas)
+poky-glibc-*-toolchain-*.sh
+
+# colcon build/test logs — needed locally, not tracked
+
+# U2: build-time agent closure stamp (per-build artifacts)
+board/ca55/agent/agent_closure/
+board/ca55/agent/agent_closure.SHA256SUMS
+board/ca55/.px4_msgs_prebuilt/
+
+# colcon version-check / build logs at repo root (runtime artifacts)
+/log/
