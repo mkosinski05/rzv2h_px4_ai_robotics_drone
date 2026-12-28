@@ -113,23 +113,144 @@ The ROS packages additionally use the project’s custom message packages (`rzv2
 
 ROS package directories contain a `package.xml` (package metadata/dependencies) and `CMakeLists.txt` (build/install rules); their optional `launch/`, `config/`, `scripts/`, `test/`, and `msg/` directories serve the roles described below.
 
-| Package/files | Summary |
-|---|---|
-| `active_track_detector/` | `detection_bridge_node.cpp` receives agent UDP detections and publishes ROS detections. `detector_node.cpp` is the alternative standalone camera detector; `detector.launch.py` launches the detector. |
-| `active_track_tracker/` | `tracker_node.cpp` associates detections across frames and publishes tracks; `kalman_track.hpp` holds tracking/filter support. |
-| `active_track_selector/` | `selector_node.cpp` chooses the target, publishes the selected target and locked ID, and supports runtime target selection. |
-| `rzv2h_perception_2d_msgs/` | `Detection2D(.msg)` and `Detection2DArray(.msg)` define detection input; `Track2D(.msg)` and `Track2DArray(.msg)` define tracked output; `SetTrack2DSelection.srv` defines the selector request. |
-| `gesture_bridge/` | `pose_bridge_node.cpp` and `hand_bridge_node.cpp` convert agent UDP pose/hand packets into ROS topics. These bridge nodes are optional in the current SHM service configuration. |
-| `gesture_classifier/` | `classifier_node.cpp` classifies pose/hand observations; `gesture_classifier.yaml` configures topic names, thresholds, enabled gestures, and debounce; its launch file configures its input source. |
-| `rzv2h_human_pose_msgs/` and `rzv2h_hri_msgs/` | Define keypoints/pose and gesture-observation message structures consumed and published by the gesture pipeline. |
-| `rzv2h_shm/` | Shared-memory interface used by the agent and gesture consumers for the low-latency pose/hand path. |
-| `px4_follower/` | `follower_node.cpp/.hpp` implements target-following state/control logic; `camera_model.hpp` and shared `rzv2h_follow_core` provide geometry/guidance; `px4_follower.yaml` contains camera calibration, target geometry, controller gains and safety gates; `SetFollowEnable.srv` and `engage_centering.py` support engagement. |
-| `gesture_controller/` | `controller_node.cpp/.hpp` maps gesture observations and PX4 state to control commands; its YAML config sets thresholds, velocity limits, and indoor/safety modes. |
-| `qgc_track_bridge/` | `bridge_node.cpp` connects QGC target selection/control integration to ROS/PX4; `rec_trigger_node.cpp` follows PX4 armed-state changes for recording; launch and tools provide startup and click-lock helpers. |
-| `hand_attitude_controller/` | Separate hand-tilt/hand-attitude control path with controller state machine, parameters, preflight scripts/services, and tests. Do not run it alongside another setpoint publisher. |
-| `rzv2h_bringup_drone/` | Launch files compose ActiveTrack, gesture, hand-attitude, and person-centering workflows. Config files provide pipeline parameters; scripts support smoke testing and gesture/service commands. |
-| `ai/` | `camera_capture.*` handles V4L2; `ai_thread.*` orchestrates capture/inference; `yolo_detector.*` and `hand_landmark_detector.*` perform AI detection; `gst_h264_streamer.*` sends video; overlay/streaming/obstacle files support annotations and related processing. |
-| `systemd/` | Service units and drop-ins define boot ordering, environment, CPU affinity, DDS settings, demo arbitration, and ROS process lifecycle. `start_active_track.sh` starts and supervises ActiveTrack children; `xrce_agent_start.sh` configures and launches the agent. |
+| Package/files                                  | Summary                                                                                                                                                                                                                                                                                                                         |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `active_track_detector/`                       | `detection_bridge_node.cpp` receives agent UDP detections and publishes ROS detections. `detector_node.cpp` is the alternative standalone camera detector; `detector.launch.py` launches the detector.                                                                                                                          |
+| `active_track_tracker/`                        | `tracker_node.cpp` associates detections across frames and publishes tracks; `kalman_track.hpp` holds tracking/filter support.                                                                                                                                                                                                  |
+| `active_track_selector/`                       | `selector_node.cpp` chooses the target, publishes the selected target and locked ID, and supports runtime target selection.                                                                                                                                                                                                     |
+| `rzv2h_perception_2d_msgs/`                    | `Detection2D(.msg)` and `Detection2DArray(.msg)` define detection input; `Track2D(.msg)` and `Track2DArray(.msg)` define tracked output; `SetTrack2DSelection.srv` defines the selector request.                                                                                                                                |
+| `gesture_bridge/`                              | `pose_bridge_node.cpp` and `hand_bridge_node.cpp` convert agent UDP pose/hand packets into ROS topics. These bridge nodes are optional in the current SHM service configuration.                                                                                                                                                |
+| `gesture_classifier/`                          | `classifier_node.cpp` classifies pose/hand observations; `gesture_classifier.yaml` configures topic names, thresholds, enabled gestures, and debounce; its launch file configures its input source.                                                                                                                             |
+| `rzv2h_human_pose_msgs/` and `rzv2h_hri_msgs/` | Define keypoints/pose and gesture-observation message structures consumed and published by the gesture pipeline.                                                                                                                                                                                                                |
+| `rzv2h_shm/`                                   | Shared-memory interface used by the agent and gesture consumers for the low-latency pose/hand path.                                                                                                                                                                                                                             |
+| `px4_follower/`                                | `follower_node.cpp/.hpp` implements target-following state/control logic; `camera_model.hpp` and shared `rzv2h_follow_core` provide geometry/guidance; `px4_follower.yaml` contains camera calibration, target geometry, controller gains and safety gates; `SetFollowEnable.srv` and `engage_centering.py` support engagement. |
+| `gesture_controller/`                          | `controller_node.cpp/.hpp` maps gesture observations and PX4 state to control commands; its YAML config sets thresholds, velocity limits, and indoor/safety modes.                                                                                                                                                              |
+| `qgc_track_bridge/`                            | `bridge_node.cpp` connects QGC target selection/control integration to ROS/PX4; `rec_trigger_node.cpp` follows PX4 armed-state changes for recording; launch and tools provide startup and click-lock helpers.                                                                                                                  |
+| `hand_attitude_controller/`                    | Separate hand-tilt/hand-attitude control path with controller state machine, parameters, preflight scripts/services, and tests. Do not run it alongside another setpoint publisher.                                                                                                                                             |
+| `rzv2h_bringup_drone/`                         | Launch files compose ActiveTrack, gesture, hand-attitude, and person-centering workflows. Config files provide pipeline parameters; scripts support smoke testing and gesture/service commands.                                                                                                                                 |
+| `ai/`                                          | `camera_capture.*` handles V4L2; `ai_thread.*` orchestrates capture/inference; `yolo_detector.*` and `hand_landmark_detector.*` perform AI detection; `gst_h264_streamer.*` sends video; overlay/streaming/obstacle files support annotations and related processing.                                                           |
+| `systemd/`                                     | Service units and drop-ins define boot ordering, environment, CPU affinity, DDS settings, demo arbitration, and ROS process lifecycle. `start_active_track.sh` starts and supervises ActiveTrack children; `xrce_agent_start.sh` configures and launches the agent.                                                             |
+
+Below is the graph built from the installed ROS 2 binaries and launch files on the board copy in this repo. The source packages aren't in the repo, so the topic links come from the names each binary references. Direction is inferred from each node's role, and I haven't checked it live. The node list is from your earlier `ros2 node list` on the board.
+
+## Node and topic graph
+
+```mermaid
+flowchart LR
+    PX4["PX4 on CR8<br/>uORB"]
+    XRCE["custom_xrce_agent<br/>(XRCE bridge, not a ROS node)"]
+    QGC["QGC<br/>(UDP 14560, UDP 50020)"]
+
+    subgraph ACTIVE_TRACK["active-track.service (running)"]
+        DET["detection_bridge"]
+        TRK["tracker"]
+        SEL["selector"]
+        QTB["qgc_track_bridge"]
+        REC["rec_trigger"]
+    end
+
+    subgraph GESTURE["ros2-gesture.service (running)"]
+        CLS["gesture_classifier<br/>(pose_source:=shm)"]
+        GC["gesture_controller"]
+    end
+
+    FOL["px4_follower<br/>(+ px4_follower_supervisor)<br/>running, disabled at boot"]
+
+    subgraph NOT_USED["Not running"]
+        PB["pose_bridge<br/>(bridge:=false)"]
+        HB["hand_bridge<br/>(bridge:=false)"]
+        MOCK["mock_gesture_publisher<br/>(mock_gesture:=false)"]
+        HA["hand_attitude_controller<br/>+ preflight<br/>(Conflicts with follower)"]
+    end
+
+    QGC -->|lock via UDP 14560| QTB
+    QTB -->|"/active_track/set_target (srv)"| SEL
+    DET -->|"/active_track/detections"| TRK
+    TRK -->|"/active_track/tracks"| SEL
+    TRK -->|"/active_track/tracks"| QTB
+    SEL -->|"/active_track/locked_track_id"| CLS
+    SEL -->|"/active_track/locked_track_id"| QTB
+    SEL -->|"/active_track/target"| FOL
+
+    XRCE -->|"SHM: pose data"| CLS
+    CLS -->|"/perception/gestures"| GC
+    CLS -->|"/perception/gestures"| FOL
+    CLS -->|"/perception/gestures"| QTB
+    CLS -->|"/perception/hand_landmarks"| NOUSER["no consumer found"]
+    CLS -.->|"/perception/poses<br/>not published on SHM path"| PB
+
+    XRCE -->|"/fmu/out/vehicle_status<br/>/fmu/out/vehicle_attitude<br/>/fmu/out/vehicle_local_position"| GC
+    XRCE --> FOL
+    XRCE --> QTB
+    XRCE --> REC
+    GC -->|"/fmu/in/offboard_control_mode<br/>/fmu/in/trajectory_setpoint"| XRCE
+    FOL -->|"/fmu/in/offboard_control_mode<br/>/fmu/in/trajectory_setpoint"| XRCE
+    GC -.->|"/fmu/in/vehicle_command (referenced)"| XRCE
+    QTB -.->|"/fmu/in/vehicle_command (referenced)"| XRCE
+    XRCE <-->|"OpenAMP / RPMsg"| PX4
+
+    REC -->|"UDP 50030 ping"| XRCE
+    HA -.->|"/hand_attitude/engage_permit<br/>/hand_attitude/force_offboard"| QTB
+    HA -.->|"/fmu/in/*"| XRCE
+
+    classDef unused fill:#eee,stroke:#999,stroke-dasharray: 4 3,color:#666
+    class PB,HB,MOCK,HA,NOUSER unused
+```
+
+**Conflict to fix before a combined run:** `gesture_controller` and `px4_follower` both publish `/fmu/in/trajectory_setpoint`. Only `hand_attitude` is marked `Conflicts=` in the unit files. If the tracker or follower is running while the gesture controller is enabled, PX4 receives setpoints from two sources.
+
+## State machine (demo run)
+
+```mermaid
+stateDiagram-v2
+    [*] --> Boot
+    Boot --> AgentUp: custom_xrce_agent active<br/>(XRCE synced with CR8)
+    AgentUp --> Tracking: active-track started<br/>(detection, tracker, selector)
+    Tracking --> Locked: lock target<br/>(blocked: stock QGC has no click-lock)
+    Locked --> GestureDryRun: ros2-gesture active<br/>set_mode dry_run=true
+    GestureDryRun --> GestureLive: set_mode dry_run=false<br/>(only after dry run is clean)
+    GestureDryRun --> Tracking: disable / lose lock
+    GestureLive --> GestureDryRun: set_mode dry_run=true
+    GestureLive --> Idle: set_mode enable=false
+    GestureDryRun --> Offboard: console: commander mode offboard<br/>(nav_state 14)
+    Offboard --> Armed: console: commander arm<br/>(no -f)
+    Armed --> Idle: commander disarm
+    Offboard --> Idle: heartbeat lost
+    Idle --> [*]
+```
+
+The Offboard and Armed states are manual PX4 console steps, not controller actions. The controller never arms.
+
+## Used and not used
+
+| Item | Status | Notes |
+|---|---|---|
+| `detection_bridge`, `tracker`, `selector` | Running | active-track stack |
+| `qgc_track_bridge`, `rec_trigger` | Running | lock bridge and arm-gated recording |
+| `gesture_classifier` | Running | SHM pose source |
+| `gesture_controller` | Running | dry-run ready |
+| `px4_follower`, `px4_follower_supervisor` | Running | service is disabled at boot; source for the supervisor not found in the repo |
+| `pose_bridge`, `hand_bridge` | Not running | `bridge:=false` |
+| `mock_gesture_publisher` | Not running | `mock_gesture:=false` |
+| `hand_attitude_controller`, preflight | Not running | conflicts with follower and active-track |
+| `/perception/poses` | Not published | shared-memory path |
+| `/perception/hand_landmarks` | Published | no consumer found in the binaries |
+| `/hand_attitude/*` topics | Referenced only | `hand_attitude` not running |
+| `/fmu/in/vehicle_command` | Referenced | gesture controller and QGC bridge; not confirmed in use |
+
+## Verify live (read-only)
+
+```bash
+source /opt/ros/jazzy/setup.bash && source /home/root/ros2_ws/install/setup.bash
+export ROS_DOMAIN_ID=0 FASTDDS_DEFAULT_PROFILES_FILE=/home/root/fastdds_lo.xml
+ros2 node info /gesture_controller
+ros2 node info /px4_follower
+ros2 node info /gesture_classifier
+```
+
+These show each node's real publishers and subscribers. Compare them with the graph above and update the graph where they differ.
+
+I haven't changed any files. If you want, I can save this as `docs/Demo/NODE_GRAPH.md` or add it to the run guide.
 
 For board-side checks, source both ROS environments before using ROS CLI tools:
 

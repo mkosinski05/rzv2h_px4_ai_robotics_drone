@@ -4,7 +4,8 @@
 # SPDX-License-Identifier: BSD-3-Clause
 #
 # RZ/V2H → QGC H.264 hardware-encoded video stream
-# Uses Renesas OMX H.264 encoder (omxh264enc, libomxr_mc_h264e.so)
+# Uses software x264enc (the Renesas OMX H.264 encoder shows magenta/green bands;
+# see docs/ros2_application/GSTREAMER_H264_COLOR_ARTIFACT.md)
 #
 # Usage:
 #   qgc_stream.sh <QGC_HOST_IP> [options]
@@ -66,7 +67,7 @@ fi
 
 echo "=== RZ/V2H QGC Video Stream ==="
 echo "  Camera   : $DEVICE (${WIDTH}x${HEIGHT} @ ${FPS}fps)"
-echo "  Encoder  : Renesas OMX H.264 HW (omxh264enc)"
+echo "  Encoder  : x264enc (software, ultrafast/zerolatency)"
 echo "  Bitrate  : $((BITRATE / 1000)) kbps"
 echo "  Target   : udp://${QGC_IP}:${PORT}"
 echo ""
@@ -80,8 +81,8 @@ exec gst-launch-1.0 -e \
     "video/x-raw,width=${WIDTH},height=${HEIGHT},framerate=${FPS}/1" ! \
     videoconvert ! \
     "video/x-raw,format=I420" ! \
-    omxh264enc target-bitrate="${BITRATE}" control-rate=variable ! \
-    "video/x-h264,stream-format=byte-stream,profile=main" ! \
+    x264enc bitrate="$((BITRATE / 1000))" speed-preset=ultrafast tune=zerolatency bframes=0 key-int-max=3 ! \
+    "video/x-h264,stream-format=byte-stream" ! \
     h264parse ! \
     rtph264pay config-interval=1 pt=96 ! \
     "application/x-rtp,media=video,encoding-name=H264,payload=96" ! \

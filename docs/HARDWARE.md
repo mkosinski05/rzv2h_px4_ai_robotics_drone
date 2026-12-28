@@ -8,27 +8,27 @@ Complete bill of materials, 40-pin GPIO pinout, and wiring for the RZ/V2H autono
 
 <img src="assets/drone_components.png" width="700" alt="Drone Components"/>
 
-| Component | Model | Qty | Notes |
-|-----------|-------|-----|-------|
-| **Flight Controller** | Renesas RZ/V2H RDK | 1 | Cortex-R8 (FreeRTOS/PX4) + Cortex-A55 (Linux/ROS2) |
-| **Frame (Recommended)** | LX450 | 1 | Better RDK mounting compatibility |
-| **Frame (Optional)** | S500 | 1 | Top plate alignment issues with RDK |
-| **GPS** | u-blox M10 | 1 | UART 9600 baud (up to 18 Hz update) |
-| **IMU** | MPU9250 | 1 | SPI 9-axis (accel/gyro/mag AK8963) |
-| **Barometer** | BMP280 | 1 | I2C, altitude backup sensor |
-| **LiDAR** | TFmini Plus | 1 | UART, primary altitude (0.1–12 m range) |
-| **Telemetry** | Sik V3 433/915 MHz | 1 | MAVLink @ 57600 baud to QGC |
-| **RC Receiver** | FlySky fs-a8s | 1 | SBUS (requires inverter circuit) |
-| **Propeller (Recommended)** | 9450 | 4 | For LX450 frame |
-| **Propeller (Optional)** | 1045 | 4 | For S500 frame |
-| **ESC** | SkyWalker 40A | 4 | Electronic speed controllers |
-| **Motor** | Sunny Sky X2216 1100kV | 4 | Brushless DC |
-| **Camera** | Logitech C920 (USB) | 1 | CA55/Linux vision sensor |
-| **Power Module** | Holybro PM03D | 1 | Power distribution + 5V regulator |
-| **LiPo Battery** | 4S 5300mAh | 1 | Main power source |
-| **Charger** | IMAX B6 (6A discharger) | 1 | Balance charging |
-| **SBUS Inverter** | C1815 NPN transistor | 1 | Signal inversion for RC receiver |
-| **Mounting Hardware** | M2.5/M3 standoffs | 1 set | Board spacing and mounting |
+| Component                   | Model                   | Qty   | Notes                                              |
+| --------------------------- | ----------------------- | ----- | -------------------------------------------------- |
+| **Flight Controller**       | Renesas RZ/V2H RDK      | 1     | Cortex-R8 (FreeRTOS/PX4) + Cortex-A55 (Linux/ROS2) |
+| **Frame (Recommended)**     | LX450                   | 1     | Better RDK mounting compatibility                  |
+| **Frame (Optional)**        | S500                    | 1     | Top plate alignment issues with RDK                |
+| **GPS**                     | u-blox M10              | 1     | UART 9600 baud (up to 18 Hz update)                |
+| **IMU**                     | MPU9250                 | 1     | SPI 9-axis (accel/gyro/mag AK8963)                 |
+| **Barometer**               | BMP280                  | 1     | I2C, altitude backup sensor                        |
+| **LiDAR**                   | TFmini Plus             | 1     | UART, primary altitude (0.1–12 m range)            |
+| **Telemetry**               | Sik V3 433/915 MHz      | 1     | MAVLink @ 57600 baud to QGC                        |
+| **RC Receiver**             | FlySky fs-a8s           | 1     | SBUS (requires inverter circuit)                   |
+| **Propeller (Recommended)** | 9450                    | 4     | For LX450 frame                                    |
+| **Propeller (Optional)**    | 1045                    | 4     | For S500 frame                                     |
+| **ESC**                     | SkyWalker 40A           | 4     | Electronic speed controllers                       |
+| **Motor**                   | Sunny Sky X2216 1100kV  | 4     | Brushless DC                                       |
+| **Camera**                  | Logitech C920 (USB)     | 1     | CA55/Linux vision sensor                           |
+| **Power Module**            | Holybro PM03D           | 1     | Power distribution + 5V regulator                  |
+| **LiPo Battery**            | 4S 5300mAh              | 1     | Main power source                                  |
+| **Charger**                 | IMAX B6 (6A discharger) | 1     | Balance charging                                   |
+| **SBUS Inverter**           | C1815 NPN transistor    | 1     | Signal inversion for RC receiver                   |
+| **Mounting Hardware**       | M2.5/M3 standoffs       | 1 set | Board spacing and mounting                         |
 
 ---
 

@@ -66,10 +66,10 @@ It is **NOT** processed on the PC. The video stream with bounding boxes sent to 
 | Gesture | Detection Logic | Drone Action | Control Output |
 | :--- | :--- | :--- | :--- |
 | **Hand Tilt (Roll)** | Angle between Wrist (Point 0) and Middle MCP (Point 9): $\theta = \arctan2(\Delta x, -\Delta y)$ | **Roll Left / Right** | Roll angle $\phi \in [-25^\circ, +25^\circ]$ mapped into Quaternion `q_d` |
-| **Open Palm (Neutral)** | 5 fingers extended, hand vertical | **Hover / Level** | Roll = $0^\circ$, Throttle = $0.10$ (bench) or $0.45$ (flight) |
-| **Thumbs Up** | Thumb extended upward, other fingers curled | **Throttle Up (Climb)** | Throttle increments $+0.05$ |
-| **Thumbs Down** | Thumb pointing downward | **Throttle Down (Descend)** | Throttle decrements $-0.05$ |
-| **Closed Fist** | All fingertips close to palm | **Disarm / Cut Motor** | Send `VEHICLE_CMD_COMPONENT_ARM_DISARM` (param1=0.0) |
+| **Open Palm** | 5 fingers extended | **Ramp thrust to zero** | In `main --live`, ramps down at 0.05 normalized thrust/s; PX4 may independently auto-disarm after landed detection |
+| **Thumbs Up** | Thumb extended and pointing up, other fingers curled | **Increase thrust** | +0.01 every 0.25 s after 0.75 s confirmation; capped at 0.30 |
+| **Thumbs Down** | Thumb extended and pointing down, other fingers curled | **Decrease thrust** | -0.01 every 0.25 s after 0.75 s confirmation; never raises a value already below 0.05 |
+| **Closed Fist** | Hand-only `HAND_FIST` in `hand_v1` | **Optional gesture ARM** | With `main --live --gesture-arm`, a continuous 2 s fist requests Offboard and ARM after fresh-status/preflight checks; body-pose `OBS_FIST` has no motor action |
 | **Pinch (Index+Thumb)** | Distance between Index tip (8) and Thumb tip (4) $< 30\text{px}$ | **Target Lock / Engage** | Locks active hand ID |
 
 ---
@@ -116,7 +116,9 @@ Where `throttle_normalized` is between `0.0` (0%) and `1.0` (100%):
 
 ## 2. Complete Python ROS 2 Node Example
 
-Here is a clean, fully working, standalone ROS 2 Jazzy node that converts hand roll angle and throttle commands into PX4 Offboard setpoints:
+> This embedded example is a legacy reference and does not include the current gesture debounce or hand-label mapping. Use [`script/hand_gesture_px4_1.py`](../script/hand_gesture_px4_1.py) and the [bench run guide](Demo/hand_attitude_script_how_to_run_it_bench_only.md) as the current source. The live thrust mapping is bench-only, requires `main --live`, and must never be tried with propellers installed.
+
+The earlier standalone example below converts hand roll angle and throttle commands into PX4 Offboard setpoints:
 
 ```python
 #!/usr/bin/env python3

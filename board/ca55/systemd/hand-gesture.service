@@ -1,0 +1,29 @@
+[Unit]
+Description=Hand gesture perception and PX4 bench controller
+After=custom_xrce_agent.service
+BindsTo=custom_xrce_agent.service
+PartOf=custom_xrce_agent.service
+# This service owns the only hand-controller setpoint stream. Starting it
+# replaces the legacy gesture and tracking stacks. The QGC bridge is stopped
+# so the Agent's direct hand-view setting cannot start a second stack.
+Conflicts=ros2-gesture.service active-track.service hand_attitude.service qgc_track_bridge.service px4-follower.service px4-follower-enable.service
+
+[Service]
+Type=simple
+User=root
+CPUAffinity=0 1
+Environment=HOME=/home/root
+Environment=ROS_LOG_DIR=/home/root/.ros/log
+Environment=ROS_DOMAIN_ID=0
+Environment=FASTDDS_DEFAULT_PROFILES_FILE=/home/root/fastdds_lo.xml
+EnvironmentFile=-/etc/default/hand-gesture
+ExecStartPre=/usr/bin/test -r /home/root/hand_attitude/hand_gesture_px4_controller.py
+ExecStart=/usr/bin/start_hand_gesture.sh
+Restart=on-failure
+RestartSec=5
+KillMode=control-group
+KillSignal=SIGINT
+TimeoutStopSec=25
+
+[Install]
+WantedBy=multi-user.target
