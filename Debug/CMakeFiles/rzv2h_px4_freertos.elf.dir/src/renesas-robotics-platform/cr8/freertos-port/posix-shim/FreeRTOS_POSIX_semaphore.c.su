@@ -1,9 +1,0 @@
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/aws/FreeRTOS/FreeRTOS/Source/include/atomic.h:265:34:Atomic_Increment_u32	8	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/aws/FreeRTOS/FreeRTOS/Source/include/atomic.h:290:34:Atomic_Decrement_u32	8	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/src/renesas-robotics-platform/cr8/freertos-port/posix-shim/FreeRTOS_POSIX_semaphore.c:46:5:sem_destroy	8	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/src/renesas-robotics-platform/cr8/freertos-port/posix-shim/FreeRTOS_POSIX_semaphore.c:75:5:sem_getvalue	0	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/src/renesas-robotics-platform/cr8/freertos-port/posix-shim/FreeRTOS_POSIX_semaphore.c:92:5:sem_init	8	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/src/renesas-robotics-platform/cr8/freertos-port/posix-shim/FreeRTOS_POSIX_semaphore.c:127:5:sem_post	8	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/src/renesas-robotics-platform/cr8/freertos-port/posix-shim/FreeRTOS_POSIX_semaphore.c:147:5:sem_timedwait	32	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/src/renesas-robotics-platform/cr8/freertos-port/posix-shim/FreeRTOS_POSIX_semaphore.c:230:5:sem_trywait	16	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/src/renesas-robotics-platform/cr8/freertos-port/posix-shim/FreeRTOS_POSIX_semaphore.c:252:5:sem_wait	8	static

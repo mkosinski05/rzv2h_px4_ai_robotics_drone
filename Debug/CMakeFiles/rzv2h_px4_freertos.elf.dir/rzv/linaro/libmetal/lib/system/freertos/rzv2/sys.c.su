@@ -1,6 +1,0 @@
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/libmetal/lib/system/freertos/rzv2/sys.c:43:6:sys_irq_restore_enable	0	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/libmetal/lib/system/freertos/rzv2/sys.c:52:14:sys_irq_save_disable	0	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/libmetal/lib/system/freertos/rzv2/sys.c:68:6:metal_machine_cache_flush	0	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/libmetal/lib/system/freertos/rzv2/sys.c:84:6:metal_machine_cache_invalidate	0	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/libmetal/lib/system/freertos/rzv2/sys.c:102:28:metal_generic_default_poll	0	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/libmetal/lib/system/freertos/rzv2/sys.c:107:8:metal_machine_io_mem_map	0	static

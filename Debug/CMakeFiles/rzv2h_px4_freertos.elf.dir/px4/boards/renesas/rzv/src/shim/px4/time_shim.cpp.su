@@ -1,5 +1,0 @@
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/shim/px4/time_shim.cpp:22:6:bool {anonymous}::is_leap_year(int)	0	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/shim/px4/time_shim.cpp:27:9:int64_t {anonymous}::days_since_epoch_utc(int, int, int)	32	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/shim/px4/time_shim.cpp:72:8:time_t mktime(tm*)	24	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/shim/px4/time_shim.cpp:104:12:tm* gmtime_r(const time_t*, tm*)	8	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/shim/px4/time_shim.cpp:120:12:tm* localtime_r(const time_t*, tm*)	8	static

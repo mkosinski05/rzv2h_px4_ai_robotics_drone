@@ -1,4 +1,0 @@
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/libmetal/lib/io.c:15:6:metal_io_init	40	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/libmetal/lib/io.c:44:5:metal_io_block_read	24	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/libmetal/lib/io.c:96:5:metal_io_block_write	24	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/libmetal/lib/io.c:149:5:metal_io_block_set	24	static

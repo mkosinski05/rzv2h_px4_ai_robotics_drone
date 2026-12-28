@@ -1,9 +1,0 @@
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/shim/px4/posix_shim.cpp:49:12:TickType_t {anonymous}::max_delay_chunk()	0	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/shim/px4/posix_shim.cpp:74:10:uint64_t {anonymous}::usec_to_ticks(uint64_t)	8	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/shim/px4/posix_shim.cpp:37:6:bool {anonymous}::scheduler_running()	8	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/shim/px4/posix_shim.cpp:60:6:void {anonymous}::busy_wait_us(uint32_t)	16	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/shim/px4/posix_shim.cpp:84:6:void {anonymous}::delay_ticks(uint64_t)	24	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/shim/px4/posix_shim.cpp:126:5:int {anonymous}::px4_usleep_impl(useconds_t)	8	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/shim/px4/posix_shim.cpp:152:5:int __posix_usleep_c_impl(long unsigned int)	8	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/shim/px4/posix_shim.cpp:158:5:int usleep(long unsigned int)	8	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/shim/px4/posix_shim.cpp:163:10:unsigned int sleep(unsigned int)	16	static

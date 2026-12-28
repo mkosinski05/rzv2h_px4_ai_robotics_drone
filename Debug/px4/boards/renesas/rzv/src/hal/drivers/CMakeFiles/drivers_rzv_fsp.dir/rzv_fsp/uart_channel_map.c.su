@@ -1,3 +1,0 @@
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/hal/drivers/rzv_fsp/uart_channel_map.c:31:28:uart_channel_get_info_by_device	16	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/hal/drivers/rzv_fsp/uart_channel_map.c:46:28:uart_channel_get_info_by_channel	0	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/px4/boards/renesas/rzv/src/hal/drivers/rzv_fsp/uart_channel_map.c:57:5:uart_map_device	16	static

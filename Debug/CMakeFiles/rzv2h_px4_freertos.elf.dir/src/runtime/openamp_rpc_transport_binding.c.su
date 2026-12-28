@@ -1,5 +1,0 @@
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/src/runtime/openamp_rpc_transport_binding.c:34:24:cr8_rpc_transport_ept	0	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/src/runtime/openamp_rpc_transport_binding.c:39:6:cr8_rpc_transport_lock	8	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/src/runtime/openamp_rpc_transport_binding.c:44:6:cr8_rpc_transport_unlock	8	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/src/runtime/openamp_rpc_transport_binding.c:49:6:cr8_rpc_transport_ready	0	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/src/runtime/openamp_rpc_transport_binding.c:63:6:cr8_rpc_transport_poll	8	static

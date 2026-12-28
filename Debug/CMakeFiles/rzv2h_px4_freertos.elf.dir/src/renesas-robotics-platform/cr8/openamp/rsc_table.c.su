@@ -1,4 +1,0 @@
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/src/renesas-robotics-platform/cr8/openamp/rsc_table.c:124:13:rsctbl_copy_init_image	8	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/src/renesas-robotics-platform/cr8/openamp/rsc_table.c:130:6:init_resource_table	8	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/src/renesas-robotics-platform/cr8/openamp/rsc_table.c:140:6:reinit_resource_table	8	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/src/renesas-robotics-platform/cr8/openamp/rsc_table.c:147:8:get_resource_table	0	static

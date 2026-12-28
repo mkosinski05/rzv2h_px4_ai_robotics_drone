@@ -1,3 +1,0 @@
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/src/renesas-robotics-platform/cr8/freertos-port/posix-shim/FreeRTOS_POSIX_sched.c:37:5:sched_get_priority_max	0	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/src/renesas-robotics-platform/cr8/freertos-port/posix-shim/FreeRTOS_POSIX_sched.c:47:5:sched_get_priority_min	0	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/src/renesas-robotics-platform/cr8/freertos-port/posix-shim/FreeRTOS_POSIX_sched.c:57:5:sched_yield	0	static

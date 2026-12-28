@@ -1,7 +1,0 @@
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/remoteproc/rsc_table_parser.c:199:5:handle_trace_rsc	0	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/remoteproc/rsc_table_parser.c:225:12:handle_dummy_rsc	0	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/remoteproc/rsc_table_parser.c:112:5:handle_carve_out_rsc	24	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/remoteproc/rsc_table_parser.c:158:5:handle_vdev_rsc	24	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/remoteproc/rsc_table_parser.c:145:5:handle_vendor_rsc	8	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/remoteproc/rsc_table_parser.c:25:5:handle_rsc_table	24	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/linaro/open-amp/lib/remoteproc/rsc_table_parser.c:233:8:find_rsc	8	static

@@ -1,3 +1,0 @@
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/src/runtime/rzv_runtime_stats.c:42:6:rzv_runtime_gtm1_overflow_cb	0	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/src/runtime/rzv_runtime_stats.c:49:6:vPortConfigureTimerForRunTimeStatus	16	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/src/runtime/rzv_runtime_stats.c:59:15:ulGetRunTimeCounterValue	0	static

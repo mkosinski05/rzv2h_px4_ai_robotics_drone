@@ -1,3 +1,0 @@
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/fsp/src/bsp/cmsis/Device/RENESAS/Source/cr/system.c:433:6:R_BSP_WarmStart	0	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/fsp/src/bsp/cmsis/Device/RENESAS/Source/cr/system.c:476:6:bsp_static_constructor_init	16	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/fsp/src/bsp/cmsis/Device/RENESAS/Source/cr/system.c:116:6:SystemInit	8	static

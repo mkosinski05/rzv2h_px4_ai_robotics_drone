@@ -1,3 +1,0 @@
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/fsp/src/bsp/mcu/all/bsp_common.c:97:11:R_FSP_VersionGet	0	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/rzv/fsp/src/bsp/mcu/all/bsp_common.c:134:6:bsp_init_internal	0	static
-/opt/toolchains/gcc_arm/13_3-Rel1/arm-gnu-toolchain-13.3.rel1-x86_64-arm-none-eabi/arm-none-eabi/include/assert.h:41:6:__assert_func	0	static

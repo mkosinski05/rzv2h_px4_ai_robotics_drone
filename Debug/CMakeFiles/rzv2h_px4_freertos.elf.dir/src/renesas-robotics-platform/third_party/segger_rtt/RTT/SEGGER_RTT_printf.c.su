@@ -1,6 +1,0 @@
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/src/renesas-robotics-platform/third_party/segger_rtt/RTT/SEGGER_RTT_printf.c:112:13:_StoreChar	8	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/src/renesas-robotics-platform/third_party/segger_rtt/RTT/SEGGER_RTT_printf.c:137:13:_PrintUnsigned	40	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/src/renesas-robotics-platform/third_party/segger_rtt/RTT/SEGGER_RTT_printf.c:227:13:_PrintInt	40	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/src/renesas-robotics-platform/third_party/segger_rtt/RTT/SEGGER_RTT_printf.c:303:13:_PrintFloat	40	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/src/renesas-robotics-platform/third_party/segger_rtt/RTT/SEGGER_RTT_printf.c:360:5:SEGGER_RTT_vprintf	328	static
-/home/zkmike/e2_studio/workspace/Drone/rzv2h_drone_px4_full_package_v2/rzv2h_drone_px4/src/renesas-robotics-platform/third_party/segger_rtt/RTT/SEGGER_RTT_printf.c:601:5:SEGGER_RTT_printf	12	static
