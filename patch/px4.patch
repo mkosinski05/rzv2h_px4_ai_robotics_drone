@@ -1,0 +1,622 @@
+diff --git a/boards/renesas/rzv/default.px4board b/boards/renesas/rzv/default.px4board
+index 5ce6ca1..f0a2069 100755
+--- a/boards/renesas/rzv/default.px4board
++++ b/boards/renesas/rzv/default.px4board
+@@ -33,6 +33,7 @@ CONFIG_DRIVERS_IMU_INVENSENSE_ICM45686=y
+ CONFIG_DRIVERS_BAROMETER_INVENSENSE_ICP201XX=y
+ CONFIG_DRIVERS_BAROMETER_BMP388=y
+ CONFIG_DRIVERS_MAGNETOMETER_BOSCH_BMM150=y
++CONFIG_DRIVERS_MAGNETOMETER_BOSCH_BNO055=y
+ CONFIG_DRIVERS_MAGNETOMETER_AKM_AK8963=y
+ CONFIG_DRIVERS_MAGNETOMETER_ISENTEK_IST8310=y
+ CONFIG_MODULES_ATTITUDE_ESTIMATOR_Q=y
+diff --git a/boards/renesas/rzv/init/rcS b/boards/renesas/rzv/init/rcS
+index 65c48b6..5a19b80 100644
+--- a/boards/renesas/rzv/init/rcS
++++ b/boards/renesas/rzv/init/rcS
+@@ -4,6 +4,16 @@
+ 
+ # rcS — RZ/V2H S500 Drone mandatory module starts
+ 
++# DIAGNOSTIC (remove once BNO055 is verified): the factory-param dump just before this
++# overflows the 4 KB RTT ring, so the J-Link needs ~2 s to drain it or the BNO055
++# start/probe messages below are dropped.
++#? sleep 2
++
++# Start the optional external BNO055 before the rest of the sensor stack and
++# allow its first samples to arrive before sensors/commander health checks.
++? bno055 -I -b 7 -a 0x28 -R 0 start
++#? sleep 1
++
+ dataman start -r
+ load_mon start
+ tone_alarm start
+diff --git a/boards/renesas/rzv/src/shim/px4/px4_startup_shim.cpp b/boards/renesas/rzv/src/shim/px4/px4_startup_shim.cpp
+index 441f05f..d16adad 100644
+--- a/boards/renesas/rzv/src/shim/px4/px4_startup_shim.cpp
++++ b/boards/renesas/rzv/src/shim/px4/px4_startup_shim.cpp
+@@ -31,6 +31,8 @@ struct sq_entry_s
+ #include <px4_platform_common/px4_config.h>
+ #include <px4_platform_common/posix.h>
+ #include <px4_platform_common/tasks.h>
++#include "FreeRTOS.h"  // vTaskDelay: RTT drain delay in run_embedded_rc_board_defaults()
++#include "task.h"
+ #include <lib/parameters/param.h>
+ #include <cerrno>
+ #include <cstdio>
+@@ -38,6 +40,7 @@ struct sq_entry_s
+ #include <cstdint>
+ #include <string>
+ #include "openamp_rpc_client.h"
++#include "SEGGER_RTT.h"  // SEGGER_RTT_printf: RTT-only BNO055 start trace in run_command_list()
+ #include "rzv_sdram_layout.h"
+ 
+ #ifndef RC_BOARD_DEFAULTS_CMDS_PATH
+@@ -152,8 +155,22 @@ namespace
+             }
+ 
+             int command_silent = optional ? 1 : silently_fail;
++            // RTT-only trace (not the PX4 log path) so the BNO055 start is visible even if
++            // the PX4 console is busy. Remove once the sensor is verified.
++            const bool trace_bno055 = line == "bno055" || line.compare(0, 7, "bno055 ") == 0;
++
++            if (trace_bno055)
++            {
++                SEGGER_RTT_printf(0, "[RTT][BNO055] rcS invoking: %s\n", line.c_str());
++            }
++
+             int result = rzv_px4_run_command(line.c_str(), command_silent);
+ 
++            if (trace_bno055)
++            {
++                SEGGER_RTT_printf(0, "[RTT][BNO055] rcS command returned %d\n", result);
++            }
++
+             if (result != PX4_OK && optional)
+             {
+                 PX4_WARN("user script: command failed (ignored): %s (%d)", line.c_str(), result);
+@@ -177,6 +194,44 @@ namespace
+ 
+ } // namespace
+ 
++// DIAGNOSTIC (remove once config.txt is verified): print the live value of a int32 param.
++static void rzv_diag_print_param_int32(const char *name)
++{
++    param_t handle = param_find(name);
++
++    if (handle == PARAM_INVALID)
++    {
++        PX4_INFO("[PARAMS] %s: not defined", name);
++        return;
++    }
++
++    int32_t value = 0;
++
++    if (param_get(handle, &value) != 0)
++    {
++        PX4_INFO("[PARAMS] %s: read failed", name);
++        return;
++    }
++
++    PX4_INFO("[PARAMS] %s = %d", name, (int)value);
++}
++
++// DIAGNOSTIC: dump the params that config.txt is expected to set, right after config.txt runs.
++static void rzv_diag_print_config_params(void)
++{
++    PX4_INFO("[PARAMS] --- live values after config.txt ---");
++    rzv_diag_print_param_int32("SYS_HAS_BARO");
++    rzv_diag_print_param_int32("SYS_HAS_MAG");
++    rzv_diag_print_param_int32("COM_FORCE_OF_ARM");
++    rzv_diag_print_param_int32("COM_OF_NOEST");
++    rzv_diag_print_param_int32("COM_OBL_RC_ACT");
++    rzv_diag_print_param_int32("COM_FLTMODE6");
++    rzv_diag_print_param_int32("COM_RC_IN_MODE");
++    rzv_diag_print_param_int32("CAL_MAG0_ID");
++    rzv_diag_print_param_int32("CAL_MAG0_PRIO");
++    PX4_INFO("[PARAMS] --- end ---");
++}
++
+ static int run_embedded_rc_board_defaults(int /*silently_fail*/)
+ {
+     // Upstream-like boot sequence (mirrors NuttX rcS):
+@@ -200,6 +255,10 @@ static int run_embedded_rc_board_defaults(int /*silently_fail*/)
+         if (r != PX4_OK) { result = r; }
+     }
+ 
++    // DIAGNOSTIC (remove once config.txt is verified): the factory dump above overflows the
++    // 4 KB RTT ring. Give the J-Link time to drain it, or the lines printed next are lost.
++    vTaskDelay(pdMS_TO_TICKS(2000));
++
+     // Step 2: Load BSON params from SDRAM (QGC/autosave values override factory defaults)
+     PX4_INFO("boot: loading BSON params from SDRAM");
+     rzv_px4_load_sdram_params();
+@@ -217,6 +276,9 @@ static int run_embedded_rc_board_defaults(int /*silently_fail*/)
+         }
+     }
+ 
++    // DIAGNOSTIC: show what config.txt actually left in the param store.
++    rzv_diag_print_config_params();
++
+     // Step 4: Mandatory module starts from rcS (embedded, always runs after params settled)
+     PX4_INFO("boot: running rcS (mandatory modules)");
+     {
+diff --git a/src/drivers/drv_sensor.h b/src/drivers/drv_sensor.h
+index 4560ed1..4626dab 100644
+--- a/src/drivers/drv_sensor.h
++++ b/src/drivers/drv_sensor.h
+@@ -105,6 +105,7 @@
+ #define DRV_ACC_DEVTYPE_BMI055		0x41
+ #define DRV_GYR_DEVTYPE_BMI055		0x42
+ #define DRV_MAG_DEVTYPE_BMM150		0x43
++#define DRV_MAG_DEVTYPE_BNO055		0x53
+ #define DRV_IMU_DEVTYPE_ST_LSM9DS1_AG   0x44
+ #define DRV_MAG_DEVTYPE_ST_LSM9DS1_M    0x45
+ 
+diff --git a/src/drivers/magnetometer/bosch/CMakeLists.txt b/src/drivers/magnetometer/bosch/CMakeLists.txt
+index d7e848e..d41ed02 100644
+--- a/src/drivers/magnetometer/bosch/CMakeLists.txt
++++ b/src/drivers/magnetometer/bosch/CMakeLists.txt
+@@ -33,3 +33,4 @@
+ 
+ add_subdirectory(bmm150)
+ add_subdirectory(bmm350)
++add_subdirectory(bno055)
+diff --git a/src/lib/drivers/device/Device.hpp b/src/lib/drivers/device/Device.hpp
+index 7cd4245..51129d2 100644
+--- a/src/lib/drivers/device/Device.hpp
++++ b/src/lib/drivers/device/Device.hpp
+@@ -51,6 +51,12 @@
+ 
+ #include <drivers/drv_sensor.h>
+ 
++// RZV_DEVICE_DEBUG_ENABLED is set by the log-level build variants (see cross.cmake / .vscode/tasks.json).
++// 0 = DEVICE_DEBUG silent (default); 1 = DEVICE_DEBUG printed for every device.
++#ifndef RZV_DEVICE_DEBUG_ENABLED
++#define RZV_DEVICE_DEBUG_ENABLED 0
++#endif
++
+ #define DEVICE_LOG(FMT, ...) PX4_LOG_NAMED(_name, FMT, ##__VA_ARGS__)
+ #define DEVICE_DEBUG(FMT, ...) PX4_LOG_NAMED_COND(_name, _debug_enabled, FMT, ##__VA_ARGS__)
+ 
+@@ -260,7 +266,7 @@ protected:
+ 	union DeviceId	_device_id {};            	/**< device identifier information */
+ 
+ 	const char	*_name{nullptr};		/**< driver name */
+-	bool		_debug_enabled{false};		/**< if true, debug messages are printed */
++	bool		_debug_enabled{RZV_DEVICE_DEBUG_ENABLED != 0};		/**< if true, debug messages are printed */
+ 
+ 	Device() = delete;
+ 	explicit Device(const char *name) : _name(name) {}
+diff --git a/src/modules/uxrce_dds_client/CMakeLists.txt b/src/modules/uxrce_dds_client/CMakeLists.txt
+index ab4a84c..3ca054b 100644
+--- a/src/modules/uxrce_dds_client/CMakeLists.txt
++++ b/src/modules/uxrce_dds_client/CMakeLists.txt
+@@ -76,6 +76,7 @@ else()
+ 			-DCMAKE_C_FLAGS:STRING=${c_flags_with_includes}
+ 			-DCMAKE_CXX_FLAGS:STRING=${cxx_flags_with_includes}
+ 			-DCMAKE_EXE_LINKER_FLAGS:STRING=${CMAKE_EXE_LINKER_FLAGS}
++			-DCMAKE_TRY_COMPILE_TARGET_TYPE:STRING=STATIC_LIBRARY
+ 			-DUCLIENT_PIC:BOOL=OFF
+ 			-DUCLIENT_PROFILE_TCP:BOOL=OFF
+ 			-DUCLIENT_PROFILE_UDP:BOOL=$<IF:$<STREQUAL:${VENDOR},renesas>,OFF,ON>
+diff --git a/src/drivers/magnetometer/bosch/bno055/BNO055.cpp b/src/drivers/magnetometer/bosch/bno055/BNO055.cpp
+new file mode 100644
+index 0000000..b9b260e
+--- /dev/null
++++ b/src/drivers/magnetometer/bosch/bno055/BNO055.cpp
+@@ -0,0 +1,217 @@
++/****************************************************************************
++ *
++ *   Copyright (c) 2026 Drone PX4 contributors. All rights reserved.
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ *
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in
++ *    the documentation and/or other materials provided with the
++ *    distribution.
++ * 3. Neither the name of the copyright holder nor the names of its
++ *    contributors may be used to endorse or promote products derived
++ *    from this software without specific prior written permission.
++ *
++ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
++ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
++ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
++ * FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
++ * COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
++ * INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
++ * BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS
++ * OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED
++ * AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
++ * LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
++ * ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
++ * POSSIBILITY OF SUCH DAMAGE.
++ *
++ ****************************************************************************/
++
++#include "BNO055.hpp"
++
++#include <px4_platform_common/defines.h>
++
++using namespace time_literals;
++
++namespace
++{
++static constexpr uint32_t I2C_SPEED = 400'000;
++static constexpr uint8_t I2C_ADDRESS_DEFAULT = 0x28;
++static constexpr uint8_t CHIP_ID = 0x00;
++static constexpr uint8_t PAGE_ID = 0x07;
++static constexpr uint8_t MAG_DATA_X_LSB = 0x0E;
++static constexpr uint8_t UNIT_SEL = 0x3B;
++static constexpr uint8_t OPR_MODE = 0x3D;
++static constexpr uint8_t PWR_MODE = 0x3E;
++static constexpr uint8_t CHIP_ID_VALUE = 0xA0;
++static constexpr uint8_t OPR_MODE_CONFIG = 0x00;
++static constexpr uint8_t OPR_MODE_MAG_ONLY = 0x02;
++static constexpr uint8_t PWR_MODE_NORMAL = 0x00;
++static constexpr uint8_t UNIT_SEL_SI = 0x00;
++// PX4Magnetometer expects Gauss. BNO055 raw mag: 16 LSB per uT, and 1 uT = 0.01 Gauss.
++static constexpr float MAG_SCALE_GAUSS_PER_LSB = 0.01f / 16.0f;
++// probe() + Configure() run on the bus work queue and MUST finish within the FreeRTOS
++// driver-init timeout (kInitTimeoutMs = 500 ms in i2c_spi_buses.cpp). If they overrun,
++// module_start() gives up while the work item still references its (by then dead) stack
++// data. Configure() already sleeps ~45 ms, so keep the probe short: 3 tries, 30 ms apart.
++// (BNO055 power-on boot is ~650 ms; by the time rcS runs the chip has long been up.)
++static constexpr int PROBE_ATTEMPTS = 3;
++static constexpr unsigned PROBE_RETRY_DELAY_US = 30'000;
++static constexpr hrt_abstime SAMPLE_INTERVAL = 50_ms;
++}
++
++BNO055::BNO055(const I2CSPIDriverConfig &config) :
++	I2C(config),
++	I2CSPIDriver(config),
++	_px4_mag(get_device_id(), config.rotation)
++{
++	_px4_mag.set_scale(MAG_SCALE_GAUSS_PER_LSB);
++}
++
++BNO055::~BNO055()
++{
++	perf_free(_comms_errors);
++}
++
++int BNO055::init()
++{
++	DEVICE_LOG("initializing magnetometer-only driver");
++	const int ret = I2C::init();
++	PX4_INFO("initializing BNO055 at address 0x%02x", get_device_address());
++	if (ret != PX4_OK) {
++		DEVICE_LOG("I2C initialization failed (%i)", ret);
++		return ret;
++	}
++
++	if (!Configure()) {
++		DEVICE_LOG("configuration failed; magnetometer will not publish");
++		return PX4_ERROR;
++	}
++
++	DEVICE_LOG("ready in magnetometer-only mode");
++	ScheduleOnInterval(SAMPLE_INTERVAL);
++	return PX4_OK;
++}
++
++bool BNO055::Configure()
++{
++	uint8_t chip_id{};
++	PX4_INFO("configuring BNO055 at address 0x%02x", get_device_address());
++	if (!RegisterRead(CHIP_ID, &chip_id) || chip_id != CHIP_ID_VALUE) {
++		DEVICE_LOG("unexpected chip id 0x%02x (expected 0x%02x)", chip_id, CHIP_ID_VALUE);
++		return false;
++	}
++
++	if (!RegisterWrite(PAGE_ID, 0)
++	    || !RegisterWrite(OPR_MODE, OPR_MODE_CONFIG)) {
++		return false;
++	}
++
++	px4_usleep(25'000);
++
++	if (!RegisterWrite(PWR_MODE, PWR_MODE_NORMAL)) {
++		return false;
++	}
++
++	px4_usleep(10'000);
++
++	if (!RegisterWrite(UNIT_SEL, UNIT_SEL_SI)
++	    || !RegisterWrite(OPR_MODE, OPR_MODE_MAG_ONLY)) {
++		return false;
++	}
++
++	px4_usleep(10'000);
++
++	uint8_t mode{};
++
++	if (!RegisterRead(OPR_MODE, &mode) || mode != OPR_MODE_MAG_ONLY) {
++		DEVICE_LOG("failed to enter magnetometer-only mode (0x%02x)", mode);
++		return false;
++	}
++
++	return true;
++}
++
++int BNO055::probe()
++{
++	PX4_INFO("probing BNO055 at address 0x%02x", get_device_address());
++	for (int attempt = 1; attempt <= PROBE_ATTEMPTS; ++attempt) {
++		uint8_t chip_id{};
++		const bool read_ok = RegisterRead(CHIP_ID, &chip_id);
++
++		if (read_ok && chip_id == CHIP_ID_VALUE) {
++			DEVICE_LOG("probe OK on attempt %d/%d: chip_id=0x%02x", attempt, PROBE_ATTEMPTS, chip_id);
++			return PX4_OK;
++		}
++
++		if (attempt == 1 || attempt == PROBE_ATTEMPTS) {
++			DEVICE_LOG("probe attempt %d/%d: transfer=%s chip_id=0x%02x",
++				   attempt, PROBE_ATTEMPTS, read_ok ? "OK" : "FAILED", chip_id);
++		}
++
++		if (attempt < PROBE_ATTEMPTS) {
++			px4_usleep(PROBE_RETRY_DELAY_US);
++		}
++	}
++
++	DEVICE_LOG("probe failed: no BNO055 response at address 0x%02x", get_device_address());
++	return PX4_ERROR;
++}
++
++void BNO055::RunImpl()
++{
++	uint8_t reg = MAG_DATA_X_LSB;
++	uint8_t data[6]{};
++	const hrt_abstime timestamp_sample = hrt_absolute_time();
++
++	if (transfer(&reg, sizeof(reg), data, sizeof(data)) != PX4_OK) {
++		perf_count(_comms_errors);
++		_px4_mag.set_error_count(perf_event_count(_comms_errors));
++		return;
++	}
++
++	const auto read_axis = [&data](unsigned offset) {
++		const uint16_t value = static_cast<uint16_t>(data[offset])
++				       | (static_cast<uint16_t>(data[offset + 1]) << 8);
++		return static_cast<int16_t>(value);
++	};
++
++	const int16_t x = read_axis(0);
++	const int16_t y = read_axis(2);
++	const int16_t z = read_axis(4);
++
++	_px4_mag.set_error_count(perf_event_count(_comms_errors));
++	_px4_mag.update(timestamp_sample, x, y, z);
++}
++
++bool BNO055::RegisterRead(uint8_t reg, uint8_t *value)
++{
++	if (value == nullptr || transfer(&reg, sizeof(reg), value, sizeof(*value)) != PX4_OK) {
++		perf_count(_comms_errors);
++		return false;
++	}
++
++	return true;
++}
++
++bool BNO055::RegisterWrite(uint8_t reg, uint8_t value)
++{
++	const uint8_t data[2] {reg, value};
++
++	if (transfer(data, sizeof(data), nullptr, 0) != PX4_OK) {
++		perf_count(_comms_errors);
++		return false;
++	}
++
++	return true;
++}
++
++void BNO055::print_status()
++{
++	I2CSPIDriverBase::print_status();
++	perf_print_counter(_comms_errors);
++}
+diff --git a/src/drivers/magnetometer/bosch/bno055/BNO055.hpp b/src/drivers/magnetometer/bosch/bno055/BNO055.hpp
+new file mode 100644
+index 0000000..534829e
+--- /dev/null
++++ b/src/drivers/magnetometer/bosch/bno055/BNO055.hpp
+@@ -0,0 +1,65 @@
++/****************************************************************************
++ *
++ *   Copyright (c) 2026 Drone PX4 contributors. All rights reserved.
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ *
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in
++ *    the documentation and/or other materials provided with the
++ *    distribution.
++ * 3. Neither the name of the copyright holder nor the names of its
++ *    contributors may be used to endorse or promote products derived
++ *    from this software without specific prior written permission.
++ *
++ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
++ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
++ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
++ * FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
++ * COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
++ * INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
++ * BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS
++ * OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED
++ * AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
++ * LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
++ * ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
++ * POSSIBILITY OF SUCH DAMAGE.
++ *
++ ****************************************************************************/
++
++#pragma once
++
++#include <drivers/drv_hrt.h>
++#include <lib/drivers/device/i2c.h>
++#include <lib/drivers/magnetometer/PX4Magnetometer.hpp>
++#include <lib/perf/perf_counter.h>
++#include <px4_platform_common/i2c_spi_buses.h>
++
++#include <cstdint>
++
++class BNO055 : public device::I2C, public I2CSPIDriver<BNO055>
++{
++public:
++	BNO055(const I2CSPIDriverConfig &config);
++	~BNO055() override;
++
++	static void print_usage();
++
++	void RunImpl();
++
++	int init() override;
++	void print_status() override;
++
++private:
++	int probe() override;
++	bool Configure();
++	bool RegisterRead(uint8_t reg, uint8_t *value);
++	bool RegisterWrite(uint8_t reg, uint8_t value);
++
++	PX4Magnetometer _px4_mag;
++	perf_counter_t _comms_errors{perf_alloc(PC_COUNT, MODULE_NAME": comms errors")};
++};
+diff --git a/src/drivers/magnetometer/bosch/bno055/CMakeLists.txt b/src/drivers/magnetometer/bosch/bno055/CMakeLists.txt
+new file mode 100644
+index 0000000..71ae54d
+--- /dev/null
++++ b/src/drivers/magnetometer/bosch/bno055/CMakeLists.txt
+@@ -0,0 +1,11 @@
++px4_add_module(
++	MODULE drivers__magnetometer__bosch__bno055
++	MAIN bno055
++	SRCS
++		BNO055.cpp
++		BNO055.hpp
++		bno055_main.cpp
++	DEPENDS
++		drivers_magnetometer
++		px4_work_queue
++)
+diff --git a/src/drivers/magnetometer/bosch/bno055/Kconfig b/src/drivers/magnetometer/bosch/bno055/Kconfig
+new file mode 100644
+index 0000000..9c195be
+--- /dev/null
++++ b/src/drivers/magnetometer/bosch/bno055/Kconfig
+@@ -0,0 +1,5 @@
++menuconfig DRIVERS_MAGNETOMETER_BOSCH_BNO055
++	bool "bno055"
++	default n
++	---help---
++		Enable support for the Bosch BNO055 magnetometer in magnetometer-only mode.
+diff --git a/src/drivers/magnetometer/bosch/bno055/bno055_main.cpp b/src/drivers/magnetometer/bosch/bno055/bno055_main.cpp
+new file mode 100644
+index 0000000..9a71947
+--- /dev/null
++++ b/src/drivers/magnetometer/bosch/bno055/bno055_main.cpp
+@@ -0,0 +1,92 @@
++/****************************************************************************
++ *
++ *   Copyright (c) 2026 Drone PX4 contributors. All rights reserved.
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ *
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in
++ *    the documentation and/or other materials provided with the
++ *    distribution.
++ * 3. Neither the name of the copyright holder nor the names of its
++ *    contributors may be used to endorse or promote products derived
++ *    from this software without specific prior written permission.
++ *
++ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
++ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
++ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
++ * FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
++ * COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
++ * INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
++ * BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS
++ * OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED
++ * AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
++ * LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
++ * ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
++ * POSSIBILITY OF SUCH DAMAGE.
++ *
++ ****************************************************************************/
++
++#include "BNO055.hpp"
++
++#include <px4_platform_common/getopt.h>
++#include <px4_platform_common/module.h>
++
++#include <cstdlib>
++#include <cstring>
++
++void BNO055::print_usage()
++{
++	PRINT_MODULE_USAGE_NAME("bno055", "driver");
++	PRINT_MODULE_USAGE_SUBCATEGORY("magnetometer");
++	PRINT_MODULE_USAGE_COMMAND("start");
++	PRINT_MODULE_USAGE_PARAMS_I2C_SPI_DRIVER(true, false);
++	PRINT_MODULE_USAGE_PARAMS_I2C_ADDRESS(0x28);
++	PRINT_MODULE_USAGE_PARAM_INT('R', 0, 0, 35, "Rotation", true);
++	PRINT_MODULE_USAGE_DEFAULT_COMMANDS();
++}
++
++extern "C" int bno055_main(int argc, char *argv[])
++{
++	int ch;
++	using ThisDriver = BNO055;
++	BusCLIArguments cli{true, false};
++	cli.default_i2c_frequency = 400'000;
++	cli.i2c_address = 0x28;
++
++	while ((ch = cli.getOpt(argc, argv, "R:")) != EOF) {
++		switch (ch) {
++		case 'R':
++			cli.rotation = static_cast<enum Rotation>(atoi(cli.optArg()));
++			break;
++		}
++	}
++
++	const char *verb = cli.optArg();
++
++	if (verb == nullptr) {
++		ThisDriver::print_usage();
++		return -1;
++	}
++
++	BusInstanceIterator iterator(MODULE_NAME, cli, DRV_MAG_DEVTYPE_BNO055);
++
++	if (!strcmp(verb, "start")) {
++		return ThisDriver::module_start(cli, iterator);
++	}
++
++	if (!strcmp(verb, "stop")) {
++		return ThisDriver::module_stop(iterator);
++	}
++
++	if (!strcmp(verb, "status")) {
++		return ThisDriver::module_status(iterator);
++	}
++
++	ThisDriver::print_usage();
++	return -1;
++}
