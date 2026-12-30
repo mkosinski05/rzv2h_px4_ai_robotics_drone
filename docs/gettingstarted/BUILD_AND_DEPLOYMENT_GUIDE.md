@@ -184,6 +184,12 @@ export POKY_ENVIRONMENT_SETUP="/opt/toolchains/poky/3.1.31/environment-setup-aar
 unset RZV2H_AGENT_TOOLCHAIN_MODE   # ensure Poky mode if compile.sh also builds the CA55 agent
 ```
 
+### Apply patches to px4 submodule
+```bash
+# Apply PX4 patch
+git -C px4 apply ../patch/px4.patch
+```
+
 ### Build Commands
 ```bash
 # CR8 + CA55 agent (default incremental build)
@@ -248,19 +254,34 @@ Then run `./compile.sh rebuild`. (For runtime sensor/EKF tuning without rebuildi
 
 ### 6.1 Build `CustomXRCEAgent` (DRP-AI + GStreamer + Micro-XRCE-DDS Bridge)
 
+#### Apply patch to renesas-robotics-platform submodule
+```
+# Apply renesas-robotics-platform patch
+git -C src/renesas-robotics-platform apply ../../patch/renesas-robotics-platform.patch
+```
+
 #### Option A — Using Poky SDK 3.1.31 (default)
 ```bash
 unset RZV2H_AGENT_TOOLCHAIN_MODE
+ln -s "$(pwd)/src/renesas-robotics-platform/tools/drpai/rzv_drp-ai_tvm" ../rzv_drp-ai_tvm
 ./tools/build_app.sh agent
 # Add ALLOW_DIRTY=1 if src/renesas-robotics-platform has local edits
+ALLOW_DIRTY=1 ./tools/build_app.sh agent
 # Add CLEAN_XRCE_SUPERBUILD=1 if changing toolchains or moving the repo directory
 ```
 
-#### Option B — Using Official Renesas Docker Image (no Poky SDK needed)
+#### Option B — Using Official Renesas Docker Image (Recommended for Ubuntu 24.04 DRP-AI Runtime)
 ```bash
+# If rzv_drp-ai_tvm lives under src/renesas-robotics-platform/tools/drpai/, symlink it once at ../rzv_drp-ai_tvm:
+ln -s "$(pwd)/src/renesas-robotics-platform/tools/drpai/rzv_drp-ai_tvm" ../rzv_drp-ai_tvm
+
+# If switching from a prior Poky build, wipe build_platform first:
+rm -rf board/ca55/agent/build_platform
+
 cd board/ca55/agent
-./run_agent_docker_build.sh          # pulls/uses ghcr.io/renesas-rdk/rzv2h_ubuntu_xbuild:latest
-# Options: --pull (refresh image), --clean (wipe SuperBuild), --no-deps (skip chroot apt install)
+./run_agent_docker_build.sh --clean   # pulls/uses ghcr.io/renesas-rdk/rzv2h_ubuntu_xbuild:latest
+# Add --allow-dirty if src/renesas-robotics-platform has local edits (env ALLOW_DIRTY=1 is ignored by this script)
+# Other options: --pull (refresh image), --no-deps (skip chroot apt install)
 ```
 
 > [!NOTE]
@@ -299,7 +320,7 @@ The XRCE agent (`CustomXRCEAgent`) runs DRP-AI inference inside its camera threa
 | **Optional hand-box detector** | `HAND_MODEL_YOLOX` | `/home/root/ai_models/yolox_hand` | 3 outputs `[1,6,H,W]` at 80×80, 40×40, 20×20. |
 | **Optional 21-point hand landmark** | `HAND_MODEL` | `/home/root/ai_models/hand_landmark_drpai` | Accepts `[1,21,3]` or `[1,21,64,64]` heatmap output. |
 
-### 7.1 r9a09g057h4-rdk-ver1.dtb1 Prerequisites for Model Compilation
+### 7.1  Prerequisites for Model Compilation
 
 1. **Docker Engine** running on the x86_64 host.
 2. **Renesas DRP-AI TVM (`rzv_drp-ai_tvm`)** — either as a sibling directory `../rzv_drp-ai_tvm` or cloned inside `src/renesas-robotics-platform/tools/drpai/rzv_drp-ai_tvm` (the script clones it automatically if missing).

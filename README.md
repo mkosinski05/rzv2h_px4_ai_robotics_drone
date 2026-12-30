@@ -80,7 +80,7 @@ export POKY_SDK_PATH="/opt/toolchains/poky/3.1.31"
 
 ---
 
-## e2studio Project Setup
+## Getting Started Guide
 
 The BSP, HAL, and peripheral config are **not stored in this repo**. They must be generated once using [e2studio](https://www.renesas.com/en/software-tool/e-studio) before building with `compile.sh`.
 
