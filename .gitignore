@@ -48,3 +48,15 @@ board/ca55/.px4_msgs_prebuilt/
 
 # colcon version-check / build logs at repo root (runtime artifacts)
 /log/
+
+# Reneasd e2studion IDE files
+.secure_azone
+.secure_rzone
+.secure_xml
+
+# Obsidian Vault
+docs/.obsidian/
+
+# Submodules
+px4/
+src/renesas-robotics-platform/
