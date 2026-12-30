@@ -1,0 +1,977 @@
+diff --git a/ca55/agent/ai/ai_thread.cpp b/ca55/agent/ai/ai_thread.cpp
+index d207d50..fd502a7 100755
+--- a/ca55/agent/ai/ai_thread.cpp
++++ b/ca55/agent/ai/ai_thread.cpp
+@@ -412,7 +412,8 @@ static void* inference_worker(void* arg)
+             //   (1) the QGC-selected hand (click → RuntimeConfig.hand_sel) — followed + tracked,
+             //   (2) the auto sticky-follow (stay on the same hand so a 2nd hand can't steal it),
+             //   (3) the top-score box (hboxes is NMS-sorted by score).
+-            is->yolox_det->SetConfThreshold(rt_w.person_conf_min);  // QGC conf_min slider
++            if (rt_w.conf_min_overridden)
++                is->yolox_det->SetConfThreshold(rt_w.person_conf_min);  // QGC conf_min slider
+             auto hboxes = is->yolox_det->RunOnYUYV(is->infer_buf, is->w, is->h);
+             ms = is->yolox_det->GetLastInferenceMs();
+ 
+diff --git a/ca55/agent/ai/control_socket.h b/ca55/agent/ai/control_socket.h
+index b08c817..306fa23 100644
+--- a/ca55/agent/ai/control_socket.h
++++ b/ca55/agent/ai/control_socket.h
+@@ -241,8 +241,8 @@ private:
+             if (str == "corner")    { set_box = true; box = true; }
+             else if (str == "full") { set_box = true; box = false; }
+         }
+-        // conf_min = unified detector confidence (applies to whichever detector the current
+-        // view_mode runs — person OR hand). person_conf_min kept for back-compat (deprecated).
++        // An explicit conf_min overrides the hand detector's HAND_YOLOX_CONF default.
++        // person_conf_min remains a back-compat alias.
+         if (json_num(s, "conf_min", d)        && d >= 0.0 && d <= 1.0) { set_conf = true; conf = (float)d; }
+         if (json_num(s, "person_conf_min", d) && d >= 0.0 && d <= 1.0) { set_conf = true; conf = (float)d; }
+         if (json_num(s, "video_fps", d)  && d >= 1.0 && d <= 60.0)     { set_fps = true;  fps  = (int)d; }
+@@ -300,7 +300,10 @@ private:
+             if (set_dp)   f.draw_pose       = dp;
+             if (set_dh)   f.draw_hand       = dh;
+             if (set_box)  f.box_corner      = box;
+-            if (set_conf) f.person_conf_min = conf;
++            if (set_conf) {
++                f.person_conf_min = conf;
++                f.conf_min_overridden = true;
++            }
+             if (set_fps)  f.video_fps       = fps;
+             if (set_zoom) f.video_zoom      = zoom;
+             if (set_demo) {
+diff --git a/ca55/agent/ai/gst_h264_streamer.cpp b/ca55/agent/ai/gst_h264_streamer.cpp
+index bf73e67..54f15ac 100644
+--- a/ca55/agent/ai/gst_h264_streamer.cpp
++++ b/ca55/agent/ai/gst_h264_streamer.cpp
+@@ -141,8 +141,12 @@ bool GstH264Streamer::Init(const Config& cfg, int frame_w, int frame_h)
+     // Safe to call multiple times — GStreamer ignores if already initialised
+     gst_init(nullptr, nullptr);
+ 
+-    // Pipeline: appsrc (BGR) → videoconvert → I420 → omxh264enc → RTP → UDP
+-    // omxh264enc requires I420 or NV12; I420 confirmed working on RZ/V2H.
++    // Pipeline: appsrc (BGR) → videoconvert → I420 → encoder → RTP → UDP
++    // H.264 uses software x264enc (ultrafast/zerolatency). The Renesas OMX H.264
++    // encoder (omxh264enc) produces magenta/green vertical bands on RZ/V2H, even
++    // with clean BGR input; see docs/ros2_application/GSTREAMER_H264_COLOR_ARTIFACT.md.
++    // H.265 still uses omxh265enc (QGC_CODEC=h265).
++    // x264enc takes bitrate in kbit/s; key-int-max is the keyframe interval in frames.
+     // do-timestamp=true: appsrc stamps each buffer with the pipeline running-time at
+     //   push time — no manual PTS calculation, no possible clock-offset accumulation.
+     // max-size-time=0 max-size-bytes=0: disable time/byte limits on queues; only
+@@ -157,7 +161,17 @@ bool GstH264Streamer::Init(const Config& cfg, int frame_w, int frame_h)
+     // than H.264 at equal visual quality. Enable via QGC_CODEC=h265 env var.
+     // VBR (variable bitrate) distributes bits more efficiently than CBR: static scenes use
+     // fewer bits, motion peaks use more, average bitrate stays at target.
+-    const char* enc_elem  = cfg.use_h265 ? "omxh265enc" : "omxh264enc";
++    // H.264 deliberately avoids omxh264enc (purple/green band artifact, see note above).
++    char enc_str[256];
++    if (cfg.use_h265) {
++        snprintf(enc_str, sizeof(enc_str),
++            "omxh265enc target-bitrate=%d control-rate=variable b-frames=0 periodicity-idr=%d",
++            cfg.bitrate, cfg.idr_interval);
++    } else {
++        snprintf(enc_str, sizeof(enc_str),
++            "x264enc bitrate=%d speed-preset=ultrafast tune=zerolatency bframes=0 key-int-max=%d",
++            cfg.bitrate / 1000, cfg.idr_interval);
++    }
+     const char* parse_elem= cfg.use_h265 ? "h265parse"  : "h264parse";
+     const char* pay_elem  = cfg.use_h265 ? "rtph265pay" : "rtph264pay";
+ 
+@@ -201,13 +215,13 @@ bool GstH264Streamer::Init(const Config& cfg, int frame_w, int frame_h)
+         "! videoconvert "
+         "! video/x-raw,format=I420 "
+         "! queue max-size-buffers=2 max-size-time=0 max-size-bytes=0 leaky=2 "
+-        "! %s target-bitrate=%d control-rate=variable b-frames=0 periodicity-idr=%d "
++        "! %s "
+         "! %s config-interval=-1 "
+         "%s"
+         "! %s config-interval=-1 pt=96 perfect-rtptime=false "
+         "! multiudpsink clients=%s sync=false async=false",
+         frame_w, frame_h, cfg.fps,
+-        enc_elem, cfg.bitrate, cfg.idr_interval,
++        enc_str,
+         parse_elem,
+         tee_and_record.c_str(),
+         pay_elem,
+diff --git a/ca55/agent/ai/gst_h264_streamer.h b/ca55/agent/ai/gst_h264_streamer.h
+index 7c3d5f9..1e9e177 100644
+--- a/ca55/agent/ai/gst_h264_streamer.h
++++ b/ca55/agent/ai/gst_h264_streamer.h
+@@ -9,10 +9,12 @@
+ 
+ /**
+  * GStreamer H.264 hardware-encoded stream to QGC (UDP RTP, port 5600).
+- * Uses Renesas OMX H.264 encoder (OMX.RENESAS.VIDEO.ENCODER.H264).
++ * H.264 uses software x264enc (the Renesas OMX H.264 encoder produces
++ * magenta/green bands; see docs/ros2_application/GSTREAMER_H264_COLOR_ARTIFACT.md).
++ * H.265 uses the Renesas OMX HEVC encoder (omxh265enc).
+  *
+- * Pipeline:
+- *   appsrc (BGR) → videoconvert → I420 → omxh264enc → rtph264pay → udpsink
++ * Pipeline (H.264):
++ *   appsrc (BGR) → videoconvert → I420 → x264enc → rtph264pay → udpsink
+  *
+  * QGC setup: Application Settings → Video → Source: UDP H.264, Port: 5600
+  *
+diff --git a/ca55/agent/ai/hand_landmark_detector.cpp b/ca55/agent/ai/hand_landmark_detector.cpp
+index a5fe2d4..510e79e 100644
+--- a/ca55/agent/ai/hand_landmark_detector.cpp
++++ b/ca55/agent/ai/hand_landmark_detector.cpp
+@@ -102,13 +102,21 @@ bool HandLandmarkDetector::Init(const std::string& model_dir, uint64_t start_add
+         return false;
+     }
+ 
+-    // Scan all outputs: find the landmark tensor (count>=63) and optional presence (count==1).
++    // Scan outputs for direct landmarks or a 21-channel square heatmap tensor.
+     lm_out_idx_ = -1;
+     pr_out_idx_ = -1;
++    lm_heatmap_ = false;
++    lm_heatmap_side_ = 0;
+     for (int i = 0; i < num_out; ++i) {
+         auto [dtype, ptr, count] = runtime_.GetOutput(i);
++        (void)dtype;
++        (void)ptr;
+         fprintf(stderr, "[HandLM] Output[%d]: count=%lld\n", i, (long long)count);
+-        if (count >= 63 && lm_out_idx_ < 0)
++        const long long area = count > 0 && count % 21 == 0 ? count / 21 : 0;
++        const long long side = area > 0
++                                   ? std::llround(std::sqrt(static_cast<double>(area))) : 0;
++        const bool heatmap = side >= 2 && side <= INPUT_SIZE && side * side == area;
++        if ((count == 63 || heatmap) && lm_out_idx_ < 0)
+             lm_out_idx_ = i;
+         else if (count == 1 && pr_out_idx_ < 0)
+             pr_out_idx_ = i;
+@@ -119,6 +127,32 @@ bool HandLandmarkDetector::Init(const std::string& model_dir, uint64_t start_add
+         return false;
+     }
+ 
++    const auto [lm_dtype, lm_ptr, lm_count] = runtime_.GetOutput(lm_out_idx_);
++    (void)lm_dtype;
++    if (!lm_ptr) {
++        fprintf(stderr, "[HandLM] Landmark output pointer is null\n");
++        return false;
++    }
++    if (lm_count == 63) {
++        lm_heatmap_ = false;
++    } else if (lm_count % 21 == 0) {
++        const long long area = lm_count / 21;
++        const long long side = std::llround(std::sqrt(static_cast<double>(area)));
++        if (side >= 2 && side <= INPUT_SIZE && side * side == area) {
++            lm_heatmap_ = true;
++            lm_heatmap_side_ = static_cast<int>(side);
++        }
++    }
++    if (lm_count != 63 && !lm_heatmap_) {
++        fprintf(stderr, "[HandLM] Unsupported landmark tensor size: %lld "
++                        "(expected 63 values or 21 square heatmaps)\n",
++                static_cast<long long>(lm_count));
++        return false;
++    }
++    if (lm_heatmap_)
++        fprintf(stderr, "[HandLM] Using %d x %d heatmaps for 21 landmarks\n",
++                lm_heatmap_side_, lm_heatmap_side_);
++
+     // Presence-gate thresholds (env-tunable; sweep on-board without rebuild).
+     presence_floor_   = env_float("HAND_PRESENCE_FLOOR",   presence_floor_,   0.0f, 1.0f);
+     presence_acquire_ = env_float("HAND_PRESENCE_ACQUIRE", presence_acquire_, 0.0f, 1.0f);
+@@ -232,11 +266,34 @@ bool HandLandmarkDetector::InferCrop(const uint8_t* bgr, int cam_w, int cam_h,
+     runtime_.SetInput(0, input_buf_.data());
+     runtime_.Run();
+ 
+-    // Landmark output: [1, 21, 3] = 63 values, x/y normalized [0..1] by model.
++    // Landmark output is either [1,21,3] coordinates or [1,21,H,W] heatmaps.
+     auto [dtype, ptr, count] = runtime_.GetOutput(lm_out_idx_);
+     if (!ptr || count < 63) return false;
+ 
+-    if (dtype == InOutDataType::FLOAT16) {
++    if (lm_heatmap_) {
++        const long long plane = static_cast<long long>(lm_heatmap_side_) * lm_heatmap_side_;
++        const uint16_t* h16 = dtype == InOutDataType::FLOAT16
++                                  ? static_cast<const uint16_t*>(ptr) : nullptr;
++        const float* f32 = h16 ? nullptr : static_cast<const float*>(ptr);
++        for (int i = 0; i < 21; ++i) {
++            float peak = -std::numeric_limits<float>::infinity();
++            long long peak_idx = -1;
++            const long long begin = static_cast<long long>(i) * plane;
++            for (long long p = 0; p < plane; ++p) {
++                const float value = h16 ? f16_to_f32(h16[begin + p]) : f32[begin + p];
++                if (std::isfinite(value) && value > peak) {
++                    peak = value;
++                    peak_idx = p;
++                }
++            }
++            if (peak_idx < 0) return false;
++            out_lm[i].x = static_cast<float>(peak_idx % lm_heatmap_side_) /
++                          static_cast<float>(lm_heatmap_side_ - 1);
++            out_lm[i].y = static_cast<float>(peak_idx / lm_heatmap_side_) /
++                          static_cast<float>(lm_heatmap_side_ - 1);
++            out_lm[i].z = 0.0f;
++        }
++    } else if (dtype == InOutDataType::FLOAT16) {
+         const uint16_t* h16 = static_cast<const uint16_t*>(ptr);
+         for (int i = 0; i < 21; ++i) {
+             float x = f16_to_f32(h16[i * 3 + 0]);
+diff --git a/ca55/agent/ai/hand_landmark_detector.h b/ca55/agent/ai/hand_landmark_detector.h
+index 02cd4a1..c7146bb 100644
+--- a/ca55/agent/ai/hand_landmark_detector.h
++++ b/ca55/agent/ai/hand_landmark_detector.h
+@@ -11,6 +11,7 @@
+  * Triggered by YOLOv8s-pose wrist keypoints (kps[9]=left, kps[10]=right).
+  * Input: BGR camera frame + wrist position → crop → 256×256 CPU resize → DRP-AI.
+  * Output: 21 hand landmarks [x, y, z] in [0,1] crop-normalized coordinates.
++ * Supports direct [1,21,3] landmarks and [1,21,H,W] heatmap outputs.
+  *
+  * MediaPipe hand keypoints (0-based):
+  *   0=WRIST, 1-4=THUMB, 5-8=INDEX, 9-12=MIDDLE, 13-16=RING, 17-20=PINKY
+@@ -83,15 +84,15 @@ private:
+     std::vector<float>    input_buf_;  // [3, 256, 256] NCHW float32 RGB
+     bool                  ready_     = false;
+     float                 last_ms_   = 0.0f;
+-    int                   lm_out_idx_ = -1;   // output index that carries the 63 landmark floats
++    int                   lm_out_idx_ = -1;   // direct landmarks or 21-channel heatmaps
++    bool                  lm_heatmap_ = false;
++    int                   lm_heatmap_side_ = 0;
+     int                   pr_out_idx_ = -1;   // output index for presence score (optional)
+ 
+     // ── Temporal-hysteresis presence gate ──────────────────────────────────────────────────
+-    // This DRP-AI hand_landmark model emits a conservatively-calibrated presence score: a real
+-    // hand only scores ~0.27–0.62 (not 0.9+), while no-hand stays ≤0.09. A single fixed gate at
+-    // 0.30 therefore clipped real detections. Instead: ACQUIRE needs `acquire_frames_` consecutive
+-    // frames ≥ presence_acquire_ (kills sporadic no-hand spikes); once acquired, MAINTAIN until
+-    // `drop_frames_` consecutive frames < presence_floor_ (grace window smooths brief dropouts).
++    // When the model has a presence output, ACQUIRE needs `acquire_frames_` consecutive frames
++    // >= presence_acquire_; once acquired, MAINTAIN until `drop_frames_` consecutive frames fall
++    // below presence_floor_. Models without a presence tensor rely on the hand-box/wrist detector.
+     // Defaults are tunable via env (parsed in Init) so thresholds can be swept on-board w/o rebuild.
+     float                 presence_floor_   = 0.12f;  // HAND_PRESENCE_FLOOR  : maintain floor
+     float                 presence_acquire_ = 0.25f;  // HAND_PRESENCE_ACQUIRE: start-tracking gate
+diff --git a/ca55/agent/ai/runtime_config.h b/ca55/agent/ai/runtime_config.h
+index 2331e4c..83ef0d3 100644
+--- a/ca55/agent/ai/runtime_config.h
++++ b/ca55/agent/ai/runtime_config.h
+@@ -35,7 +35,8 @@ struct RuntimeFlags {
+     bool  draw_pose       = false; // DRAW_POSE — person pose skeleton overlay (default OFF per product req)
+     bool  draw_hand       = true;  // DRAW_HAND — hand 21-keypoint overlay (control input → default ON)
+     bool  box_corner      = true;  // BOX_STYLE — person box as 4 DJI-style corner marks (default); "full"=rect
+-    float person_conf_min = 0.5f;  // PERSON_CONF_MIN — overlay-only: hide persons below this confidence
++    float person_conf_min = 0.5f;  // PERSON_CONF_MIN / explicit QGC conf_min override
++    bool  conf_min_overridden = false; // true after QGC explicitly sets conf_min at runtime
+     // One-shot lock command from QGC (consumed + cleared by the streamer after it resolves the
+     // click against the current detections). 0=none, 1=lock, 2=unlock.
+     int   lock_cmd  = 0;
+diff --git a/ca55/agent/ai/yolo_detector.cpp b/ca55/agent/ai/yolo_detector.cpp
+index f19fd81..8ddbe19 100755
+--- a/ca55/agent/ai/yolo_detector.cpp
++++ b/ca55/agent/ai/yolo_detector.cpp
+@@ -67,14 +67,142 @@ static float iou(const BBox& a, const BBox& b)
+     return inter / (area_a + area_b - inter + 1e-6f);
+ }
+ 
++struct RawOutput {
++    InOutDataType type;
++    void*   ptr;
++    int64_t count;
++    int     channels;
++    int     grid_size;
++};
++
++struct OutputLayout {
++    int cat_idx[3];
++    int kpt_idx[3];
++    int bbox_idx[3];
++    int cls_idx[3];
++    int class_channels[3];
++    bool pose;
++    bool detect;
++};
++
++static OutputLayout identify_output_layout(std::vector<RawOutput>& raw)
++{
++    constexpr int grids[] = {80, 40, 20};
++    constexpr int num_scales = sizeof(grids) / sizeof(grids[0]);
++    OutputLayout layout{};
++    std::vector<bool> fixed_output(raw.size(), false);
++    for (int s = 0; s < num_scales; ++s) {
++        layout.cat_idx[s] = -1;
++        layout.kpt_idx[s] = -1;
++        layout.bbox_idx[s] = -1;
++        layout.cls_idx[s] = -1;
++    }
++
++    int cat_count = 0, kpt_count = 0, bbox_count = 0, cls_count = 0;
++    for (size_t i = 0; i < raw.size(); ++i) {
++        for (int s = 0; s < num_scales; ++s) {
++            const int gs = grids[s];
++            const int64_t grid_area = static_cast<int64_t>(gs) * gs;
++            const int64_t count = raw[i].count;
++            int* index = nullptr;
++
++            if (count == 65 * grid_area) {
++                raw[i].channels = 65;
++                index = &layout.cat_idx[s];
++                ++cat_count;
++            } else if (count == 51 * grid_area) {
++                raw[i].channels = 51;
++                index = &layout.kpt_idx[s];
++                ++kpt_count;
++            } else if (count == 64 * grid_area) {
++                raw[i].channels = 64;
++                index = &layout.bbox_idx[s];
++                ++bbox_count;
++            }
++
++            if (index) {
++                fixed_output[i] = true;
++                if (*index == -1) {
++                    *index = static_cast<int>(i);
++                    raw[i].grid_size = gs;
++                }
++                break;
++            }
++        }
++    }
++
++    bool found_class_layout = false;
++    bool ambiguous_class_layout = false;
++    for (int channels = 1; channels <= 80; ++channels) {
++        int candidate_idx[num_scales] = {-1, -1, -1};
++        bool duplicate = false;
++        for (size_t i = 0; i < raw.size(); ++i) {
++            if (fixed_output[i]) continue;
++            for (int s = 0; s < num_scales; ++s) {
++                const int64_t grid_area =
++                    static_cast<int64_t>(grids[s]) * grids[s];
++                if (raw[i].count != channels * grid_area) continue;
++                if (candidate_idx[s] != -1) {
++                    duplicate = true;
++                } else {
++                    candidate_idx[s] = static_cast<int>(i);
++                }
++                break;
++            }
++        }
++
++        if (duplicate || candidate_idx[0] < 0 ||
++            candidate_idx[1] < 0 || candidate_idx[2] < 0) {
++            continue;
++        }
++
++        if (found_class_layout) {
++            ambiguous_class_layout = true;
++            continue;
++        }
++        found_class_layout = true;
++        for (int s = 0; s < num_scales; ++s) {
++            layout.cls_idx[s] = candidate_idx[s];
++            layout.class_channels[s] = channels;
++            raw[static_cast<size_t>(candidate_idx[s])].channels = channels;
++            raw[static_cast<size_t>(candidate_idx[s])].grid_size = grids[s];
++        }
++        cls_count = 3;
++    }
++
++    const auto complete = [](const int (&indices)[3]) {
++        return indices[0] >= 0 && indices[1] >= 0 && indices[2] >= 0;
++    };
++    const bool have_cat = cat_count == 3 && complete(layout.cat_idx);
++    const bool have_kpt = kpt_count == 3 && complete(layout.kpt_idx);
++    const bool have_bbox = bbox_count == 3 && complete(layout.bbox_idx);
++    const bool have_cls = cls_count == 3;
++    const bool one_class =
++        layout.class_channels[0] == 1 &&
++        layout.class_channels[1] == 1 &&
++        layout.class_channels[2] == 1;
++    const bool consistent_classes =
++        layout.class_channels[0] > 0 &&
++        layout.class_channels[0] == layout.class_channels[1] &&
++        layout.class_channels[0] == layout.class_channels[2];
++
++    layout.pose =
++        (raw.size() == 6 && have_cat && have_kpt) ||
++        (raw.size() == 9 && have_bbox && have_cls && have_kpt && one_class);
++    layout.detect = raw.size() == 6 && have_bbox && have_cls &&
++                    consistent_classes;
++    if (ambiguous_class_layout) {
++        layout.pose = false;
++        layout.detect = false;
++    }
++    return layout;
++}
++
+ /* ── Constructor / Destructor ──────────────────────────────────────── */
+ 
+ YoloDetector::YoloDetector()
+     : input_size_(640)
+-    , num_classes_(80)
+     , num_anchors_(8400)  // 80*80 + 40*40 + 20*20
+-    , num_kpts_(0)
+-    , is_pose_model_(false)
+     , is_fully_decoded_(false)
+     , conf_thresh_(0.15f)
+     , nms_iou_thresh_(0.45f)
+@@ -129,43 +257,50 @@ bool YoloDetector::Init(const std::string& model_dir)
+         std::cerr << "[ERROR] Failed to load model via MeraDrpRuntimeWrapper" << std::endl;
+         return false;
+     }
+-    // Auto-detect model type from output count and shape
++    // Detect the fully decoded layout specially; raw TVM layouts are identified
++    // by their per-scale tensor sizes, independent of output order.
+     int num_out = runtime_.GetNumOutput();
+     std::cout << "[YoloDetector] Model loaded. Outputs: " << num_out << std::endl;
+ 
+     is_fully_decoded_ = false;
+-    is_pose_model_    = false;
+-
+     if (num_out == 1) {
+         // Fully-decoded pose model: 1 output [56, 8400] = 470400 elements
+         // DRP-AI handles DFL decode + sigmoid; CPU only needs NMS.
+         auto [type0, ptr0, count0] = runtime_.GetOutput(0);
+         if (count0 == 56LL * 8400) {
+             is_fully_decoded_ = true;
+-            is_pose_model_    = true;
+-            num_classes_      = 1;
+-            num_kpts_         = 17;
+             std::cout << "[YoloDetector] Fully-decoded pose model ([56,8400] output, CPU NMS only)" << std::endl;
+         } else {
+             std::cerr << "[WARN] 1 output but unexpected count=" << count0
+                       << " (expected 470400 for [56,8400])" << std::endl;
++            return false;
+         }
+-    } else if (num_out == 6) {
+-        // wo_post cut model: 6 raw conv outputs, CPU DFL decode required
+-        auto [type0, ptr0, count0] = runtime_.GetOutput(0);
+-        if (count0 == 65LL * 80 * 80) {
+-            is_pose_model_ = true;
+-            num_classes_   = 1;
+-            num_kpts_      = 17;
+-            std::cout << "[YoloDetector] Pose wo_post model (65+51 ch outputs, nc=1, kpts=17)" << std::endl;
++    } else {
++        if (num_out <= 0) {
++            std::cerr << "[ERROR] Model has no output tensors" << std::endl;
++            return false;
++        }
++        std::vector<RawOutput> raw(static_cast<size_t>(num_out));
++        for (int i = 0; i < num_out; ++i) {
++            auto [type, ptr, count] = runtime_.GetOutput(i);
++            raw[static_cast<size_t>(i)] = {type, ptr, count, 0, 0};
++        }
++        const auto layout = identify_output_layout(raw);
++        if (layout.pose) {
++            std::cout << "[YoloDetector] Pose model detected from TVM output shapes"
++                      << " (outputs=" << num_out
++                      << ", separate_class=" << (layout.cat_idx[0] < 0 ? "yes" : "no")
++                      << ", keypoints=17)" << std::endl;
++        } else if (layout.detect) {
++            std::cout << "[YoloDetector] Detect model detected from TVM output shapes"
++                      << " (outputs=" << num_out
++                      << ", classes=" << layout.class_channels[0] << ")" << std::endl;
+         } else {
+-            is_pose_model_ = false;
+-            num_classes_   = 80;
+-            num_kpts_      = 0;
+-            std::cout << "[YoloDetector] Detect model (64+80 ch outputs, nc=80)" << std::endl;
++            std::cerr << "[ERROR] Unsupported TVM output layout:";
++            for (const auto& output : raw) std::cerr << " " << output.count;
++            std::cerr << std::endl;
++            return false;
+         }
+-    } else {
+-        std::cerr << "[WARN] Unexpected output count=" << num_out << ". Postprocess may fail!" << std::endl;
+     }
+ 
+     std::cout << "[YoloDetector] Model and PreRuntime loaded successfully." << std::endl;
+@@ -373,66 +508,39 @@ std::vector<Detection> YoloDetector::PostprocessMultiOutput()
+     }
+ 
+     /*
+-     * wo_post / detect mode: 6 tensors.
++     * Raw TVM output layouts:
+      *
+      *   Detect mode (YOLOv8n, nc=80):
+      *     bbox (64-ch): cv2.x [1,64,H,W] per scale
+-     *     cls  (80-ch): cv3.x [1,80,H,W] per scale
++     *     cls  (1-80-ch): cv3.x [1,nc,H,W] per scale
+      *
+-     *   Pose mode (YOLOv8s-pose, nc=1):
++     *   Pose mode (combined heads):
+      *     cat  (65-ch): cv2+cv3 concat [1,65,H,W] per scale  (64 bbox DFL + 1 cls)
+      *     kpts (51-ch): cv4   [1,51,H,W] per scale           (17 kpts × 3: x,y,vis)
+      *
+-     * Output order from mera.plan: [cat_s0, kpt_s0, cat_s1, kpt_s1, cat_s2, kpt_s2]
+-     * Identification: 65*gs*gs (pose cat) vs 64*gs*gs (detect bbox) vs 80/51*gs*gs (cls/kpt)
++     *   Pose mode (separate heads, current MERA2 artifact):
++     *     bbox (64-ch), cls (1-ch), kpts (51-ch), each emitted at 3 scales.
++     * Tensor identity comes from element count, not output ordering.
+      */
+-
+-    struct RawOutput {
+-        InOutDataType type;
+-        void*   ptr;
+-        int64_t count;
+-        int     channels;
+-        int     grid_size;
+-    };
+-    RawOutput raw[6];
+-    for (int i = 0; i < 6; ++i) {
++    const int num_out = runtime_.GetNumOutput();
++    if (num_out <= 0) return {};
++    std::vector<RawOutput> raw(static_cast<size_t>(num_out));
++    for (int i = 0; i < num_out; ++i) {
+         auto [type, ptr, count] = runtime_.GetOutput(i);
+-        raw[i] = {type, ptr, count, 0, 0};
++        raw[static_cast<size_t>(i)] = {type, ptr, count, 0, 0};
+     }
+-
+-    // ── Identify output pairs per scale ─────────────────────────────────
+-    // cat_idx[s] = index of the combined bbox+cls output at scale s (pose mode)
+-    // kpt_idx[s] = index of keypoint output at scale s (pose mode)
+-    // bbox_idx[s], cls_idx[s] = detect mode counterparts
+-    int cat_idx[3]  = {-1,-1,-1};
+-    int kpt_idx[3]  = {-1,-1,-1};
+-    int bbox_idx[3] = {-1,-1,-1};
+-    int cls_idx[3]  = {-1,-1,-1};
+-    int cat_count = 0, kpt_count = 0, bbox_count = 0, cls_count = 0;
+-
+-    for (int i = 0; i < 6; ++i) {
+-        int64_t c = raw[i].count;
+-        int grid = 0;
+-        for (int s = 0; s < NUM_SCALES && !grid; ++s) {
+-            int gs = GRID_SIZES[s];
+-            int gs2 = gs * gs;
+-            if (c == 65LL * gs2) { raw[i].channels = 65; raw[i].grid_size = gs;
+-                                    cat_idx[(gs==80)?0:(gs==40)?1:2] = i; cat_count++; grid = gs; }
+-            else if (c == 51LL * gs2) { raw[i].channels = 51; raw[i].grid_size = gs;
+-                                    kpt_idx[(gs==80)?0:(gs==40)?1:2] = i; kpt_count++; grid = gs; }
+-            else if (c == 64LL * gs2) { raw[i].channels = 64; raw[i].grid_size = gs;
+-                                    bbox_idx[(gs==80)?0:(gs==40)?1:2] = i; bbox_count++; grid = gs; }
+-            else if (c == 80LL * gs2) { raw[i].channels = 80; raw[i].grid_size = gs;
+-                                    cls_idx[(gs==80)?0:(gs==40)?1:2] = i; cls_count++; grid = gs; }
+-        }
+-    }
+-
+-    // Confirm we have complete sets
+-    bool have_pose   = (cat_count == 3 && kpt_count == 3);
+-    bool have_detect = (bbox_count == 3 && cls_count == 3);
++    const auto layout = identify_output_layout(raw);
++    const bool have_pose = layout.pose;
++    const bool have_detect = layout.detect;
+     if (!have_pose && !have_detect) {
+-        fprintf(stderr, "[ERROR] Unrecognised output layout: cat=%d kpt=%d bbox=%d cls=%d\n",
+-                cat_count, kpt_count, bbox_count, cls_count);
++        static unsigned layout_errors = 0;
++        if (++layout_errors <= 3 || layout_errors % 500 == 0) {
++            fprintf(stderr, "[ERROR] Unrecognised TVM output layout (%zu tensors):",
++                    raw.size());
++            for (const auto& output : raw)
++                fprintf(stderr, " %lld", static_cast<long long>(output.count));
++            fprintf(stderr, "\n");
++        }
+         return {};
+     }
+ 
+@@ -452,8 +560,8 @@ std::vector<Detection> YoloDetector::PostprocessMultiOutput()
+             const int gs       = GRID_SIZES[s];
+             const int stride   = STRIDES[s];
+             const int n_anchor = gs * gs;
+-            const auto& braw = raw[bbox_idx[s]];
+-            const auto& craw = raw[cls_idx[s]];
++            const auto& braw = raw[layout.bbox_idx[s]];
++            const auto& craw = raw[layout.cls_idx[s]];
+             const uint16_t* cls_fp16 = (craw.type == InOutDataType::FLOAT16)
+                                        ? (const uint16_t*)craw.ptr : nullptr;
+             const float*    cls_fp32 = cls_fp16 ? nullptr : (const float*)craw.ptr;
+@@ -465,7 +573,7 @@ std::vector<Detection> YoloDetector::PostprocessMultiOutput()
+             max_classes.assign(n_anchor, 0);
+             ch_buf.resize(n_anchor);
+ 
+-            for (int c = 0; c < num_classes_; ++c) {
++            for (int c = 0; c < craw.channels; ++c) {
+                 const float* row;
+                 if (cls_fp16) {
+                     const uint16_t* src = cls_fp16 + c * n_anchor;
+@@ -509,32 +617,40 @@ std::vector<Detection> YoloDetector::PostprocessMultiOutput()
+             }
+         }
+     }
+-    // ── POSE MODE (YOLOv8s-pose, nc=1) ─────────────────────────────────
++    // ── POSE MODE (YOLOv8-pose, 17 keypoints) ───────────────────────────
+     else {
+         for (int s = 0; s < NUM_SCALES; ++s) {
+             const int gs       = GRID_SIZES[s];
+             const int stride   = STRIDES[s];
+             const int n_anchor = gs * gs;
+ 
+-            const auto& craw = raw[cat_idx[s]];   // [65, H, W]: 64 bbox DFL + 1 cls
+-            const auto& kraw = raw[kpt_idx[s]];   // [51, H, W]: 17 × 3 keypoints
++            const bool combined_box_class = layout.cat_idx[s] >= 0;
++            const auto& braw = raw[combined_box_class
++                                   ? layout.cat_idx[s] : layout.bbox_idx[s]];
++            const auto& craw = raw[combined_box_class
++                                   ? layout.cat_idx[s] : layout.cls_idx[s]];
++            const auto& kraw = raw[layout.kpt_idx[s]];
+ 
+-            const uint16_t* cat_fp16 = (craw.type == InOutDataType::FLOAT16)
++            const uint16_t* bbox_fp16 = (braw.type == InOutDataType::FLOAT16)
++                                        ? (const uint16_t*)braw.ptr : nullptr;
++            const float*    bbox_fp32 = bbox_fp16 ? nullptr : (const float*)braw.ptr;
++            const uint16_t* cls_fp16 = (craw.type == InOutDataType::FLOAT16)
+                                        ? (const uint16_t*)craw.ptr : nullptr;
+-            const float*    cat_fp32 = cat_fp16 ? nullptr : (const float*)craw.ptr;
++            const float*    cls_fp32 = cls_fp16 ? nullptr : (const float*)craw.ptr;
++
+             const uint16_t* kpt_fp16 = (kraw.type == InOutDataType::FLOAT16)
+                                        ? (const uint16_t*)kraw.ptr : nullptr;
+             const float*    kpt_fp32 = kpt_fp16 ? nullptr : (const float*)kraw.ptr;
+ 
+-            // cls channel is index 64 in the cat tensor (last channel)
+-            // Layout: cat[ch * n_anchor + a]
++            // Combined outputs keep cls at channel 64; separate outputs use channel 0.
++            const int cls_channel = combined_box_class ? 64 : 0;
+             for (int ay = 0; ay < gs; ++ay) {
+                 for (int ax = 0; ax < gs; ++ax) {
+                     const int a = ay * gs + ax;
+ 
+-                    // Read person class score (channel 64)
+-                    float raw_cls = cat_fp16 ? float16_to_float32(cat_fp16[64 * n_anchor + a])
+-                                             : cat_fp32[64 * n_anchor + a];
++                    const int cls_idx = cls_channel * n_anchor + a;
++                    float raw_cls = cls_fp16 ? float16_to_float32(cls_fp16[cls_idx])
++                                             : cls_fp32[cls_idx];
+                     if (raw_cls < raw_thresh) continue;
+                     float conf = 1.0f / (1.0f + expf(-raw_cls));
+ 
+@@ -544,7 +660,8 @@ std::vector<Detection> YoloDetector::PostprocessMultiOutput()
+                         float vals[16]; float mv = -1e9f;
+                         for (int b = 0; b < 16; ++b) {
+                             int idx = (d * 16 + b) * n_anchor + a;
+-                            float v = cat_fp16 ? float16_to_float32(cat_fp16[idx]) : cat_fp32[idx];
++                            float v = bbox_fp16 ? float16_to_float32(bbox_fp16[idx])
++                                                : bbox_fp32[idx];
+                             vals[b] = v; if (v > mv) mv = v;
+                         }
+                         float se = 0.0f;
+diff --git a/ca55/agent/ai/yolo_detector.h b/ca55/agent/ai/yolo_detector.h
+index 2d70172..014443e 100644
+--- a/ca55/agent/ai/yolo_detector.h
++++ b/ca55/agent/ai/yolo_detector.h
+@@ -8,10 +8,11 @@
+  * @file yolo_detector.h
+  * @brief YOLOv8n/s-pose detector using Renesas DRP-AI V2H Runtime
+  *
+- * Three model modes detected automatically from output count/shape:
+- *   detect mode:        6 outputs [64,H,W]×3 + [80,H,W]×3   — YOLOv8n COCO-80
+- *   pose wo_post:       6 outputs [65,H,W]×3 + [51,H,W]×3   — YOLOv8s-pose, CPU DFL decode
+- *   pose fully-decoded: 1 output  [56, 8400] float16         — YOLOv8s-pose, CPU NMS only
++ * TVM model layouts detected automatically from output shapes:
++ *   detect:             [64,H,W]×3 + [nc,H,W]×3, nc in [1,80]
++ *   pose combined:      [65,H,W]×3 + [51,H,W]×3
++ *   pose separate:      [64,H,W]×3 + [1,H,W]×3 + [51,H,W]×3
++ *   pose fully-decoded: 1 output [56,8400]
+  *
+  * Fully-decoded mode skips DFL decode on CA55 → expected ~22ms total (spec).
+  * wo_post mode: CPU DFL decode costs ~0.1ms but DRP-AI subgraph runs slower.
+@@ -71,11 +72,8 @@ private:
+ 
+     /* Model parameters */
+     int      input_size_;      // 640
+-    int      num_classes_;     // 80 (detect) or 1 (pose — person only)
+     int      num_anchors_;     // 8400 = 80*80 + 40*40 + 20*20
+-    int      num_kpts_;        // 0 (detect) or 17 (pose)
+-    bool     is_pose_model_;      // true if 6 outputs are [65,H,W]+[51,H,W] pairs
+-    bool     is_fully_decoded_;   // true if 1 output [56,8400] — fully decoded, CPU NMS only
++    bool     is_fully_decoded_; // true if 1 output [56,8400] — fully decoded, CPU NMS only
+ 
+     /* NMS thresholds */
+     float    conf_thresh_;     // 0.25
+@@ -92,14 +90,8 @@ private:
+     /* ── Internal methods ─────────────────────────────────────── */
+ 
+     /**
+-     * Decode 6 raw Conv outputs from cut model + apply NMS.
+-     * Output order from DRP-AI (matches cut model):
+-     *   0: cv2.0 [1,64,80,80]  bbox features, stride 8
+-     *   1: cv2.1 [1,64,40,40]  bbox features, stride 16
+-     *   2: cv2.2 [1,64,20,20]  bbox features, stride 32
+-     *   3: cv3.0 [1,80,80,80]  class features, stride 8
+-     *   4: cv3.1 [1,80,40,40]  class features, stride 16
+-     *   5: cv3.2 [1,80,20,20]  class features, stride 32
++     * Decode supported raw TVM Conv outputs and apply NMS. Output order is
++     * discovered from tensor element counts and is not assumed.
+      */
+     std::vector<Detection> PostprocessMultiOutput();
+ 
+diff --git a/ca55/agent/ai/yolox_hand_detector.cpp b/ca55/agent/ai/yolox_hand_detector.cpp
+index d0294d7..644b004 100644
+--- a/ca55/agent/ai/yolox_hand_detector.cpp
++++ b/ca55/agent/ai/yolox_hand_detector.cpp
+@@ -110,6 +110,12 @@ std::vector<HandBox> YoloxHandDetector::RunOnYUYV(const uint8_t* bgr, int src_w,
+         pre.pre_in_addr    = (uintptr_t)bgr;
+         pre_ret = preruntime_.Pre(&pre, &output_ptr, &out_size);
+         if (pre_ret == PRE_SUCCESS && out_size == expected) ran_pre = true;
++        if (!ran_pre) {
++            fprintf(stderr, "[YoloxHand] PreRuntime rejected camera frame "
++                            "(ret=%u, output=%u, expected=%u); disabling it and using CPU preprocess\n",
++                    pre_ret, out_size, expected);
++            use_preruntime_ = false;
++        }
+     }
+     // CPU preprocess fallback — only used if the DRP PreRuntime fails to run (it shouldn't: the
+     // preprocess is regenerated for the 640×480 BGR camera, see project_option_c_yolox_hand). Mirrors
+diff --git a/ca55/agent/ai/yolox_hand_detector.h b/ca55/agent/ai/yolox_hand_detector.h
+index 4eee1fc..df02eb9 100644
+--- a/ca55/agent/ai/yolox_hand_detector.h
++++ b/ca55/agent/ai/yolox_hand_detector.h
+@@ -46,8 +46,7 @@ public:
+     bool IsReady() const { return ready_; }
+ 
+     // BGR frame in (GrabFrame already converts YUYV→BGR). Returns hand boxes in camera pixels.
+-    // NOTE (de-risk phase): currently runs Pre()+Run() to exercise the 2× PreRuntime / DRP-AI
+-    // coexistence, but returns an empty decode (full YOLOX decode lands once load is proven).
++    // Run YOLOX hand-box inference and decode the three channel-major [1,6,H,W] output scales.
+     std::vector<HandBox> RunOnYUYV(const uint8_t* bgr, int src_w, int src_h);
+ 
+     // Runtime confidence override (QGC conf_min). 0 or out-of-range → keep current.
+diff --git a/ca55/agent/scripts/build_micro_xrce_superbuild.sh b/ca55/agent/scripts/build_micro_xrce_superbuild.sh
+old mode 100644
+new mode 100755
+diff --git a/ca55/app/common/ros/sense/gesture_classifier/config/gesture_classifier.yaml b/ca55/app/common/ros/sense/gesture_classifier/config/gesture_classifier.yaml
+index 4b3b311..da21d7e 100644
+--- a/ca55/app/common/ros/sense/gesture_classifier/config/gesture_classifier.yaml
++++ b/ca55/app/common/ros/sense/gesture_classifier/config/gesture_classifier.yaml
+@@ -3,6 +3,7 @@
+     # Topic remapping defaults (override from CLI or launch args if needed).
+     topic_in: /perception/poses
+     topic_out: /perception/gestures
++    topic_hand_out: /perception/hand_landmarks
+ 
+     # Keypoint confidence threshold.  < this => keypoint treated as missing.
+     conf_threshold: 0.3
+diff --git a/ca55/app/common/ros/sense/gesture_classifier/include/gesture_classifier/hand_geometry.hpp b/ca55/app/common/ros/sense/gesture_classifier/include/gesture_classifier/hand_geometry.hpp
+index 40ea396..96e3f7f 100644
+--- a/ca55/app/common/ros/sense/gesture_classifier/include/gesture_classifier/hand_geometry.hpp
++++ b/ca55/app/common/ros/sense/gesture_classifier/include/gesture_classifier/hand_geometry.hpp
+@@ -108,7 +108,7 @@ inline bool is_open_palm(const HandCtx& c, int min_fingers = 4) {
+   return extended_count(c) >= min_fingers;
+ }
+ 
+-inline bool is_fist(const HandCtx& c, int max_fingers = 1) {
++inline bool is_fist(const HandCtx& c, int max_fingers = 0) {
+   return extended_count(c) <= max_fingers;
+ }
+ 
+@@ -116,13 +116,43 @@ inline bool is_point(const HandCtx& c) {
+   return c.index_ext && !c.middle_ext && !c.ring_ext && !c.pinky_ext;
+ }
+ 
+-inline bool is_thumbs_up(const HandCtx& c) {
++template <typename Kp21>
++inline bool thumb_points_up(const Kp21& kps) {
++  const double dx = static_cast<double>(kps[H_THUMB_TIP].x) -
++                    static_cast<double>(kps[H_THUMB_MCP].x);
++  const double dy = static_cast<double>(kps[H_THUMB_TIP].y) -
++                    static_cast<double>(kps[H_THUMB_MCP].y);
++  // Allow the hand to be slanted by about 50 degrees in the camera image.
++  return std::abs(dy) >= 0.85 * std::abs(dx) && dy < 0.0;
++}
++
++template <typename Kp21>
++inline bool thumb_points_down(const Kp21& kps) {
++  const double dx = static_cast<double>(kps[H_THUMB_TIP].x) -
++                    static_cast<double>(kps[H_THUMB_MCP].x);
++  const double dy = static_cast<double>(kps[H_THUMB_TIP].y) -
++                    static_cast<double>(kps[H_THUMB_MCP].y);
++  return std::abs(dy) >= 0.85 * std::abs(dx) && dy > 0.0;
++}
++
++template <typename Kp21>
++inline bool is_thumbs_up(const HandCtx& c, const Kp21& kps) {
+   return c.thumb_ext && !c.index_ext && !c.middle_ext &&
+-         !c.ring_ext && !c.pinky_ext;
++         !c.ring_ext && !c.pinky_ext && thumb_points_up(kps);
++}
++
++template <typename Kp21>
++inline bool is_thumbs_down(const HandCtx& c, const Kp21& kps) {
++  return c.thumb_ext && !c.index_ext && !c.middle_ext &&
++         !c.ring_ext && !c.pinky_ext && thumb_points_down(kps);
+ }
+ 
+ template <typename Kp21>
+ inline bool is_pinch(const Kp21& kps, const HandCtx& c, double scale = 0.35) {
++  // A fist also brings the thumb and index tips close together. Treat that as
++  // PINCH only when both digits reach outward and the other three stay curled.
++  if (!c.thumb_ext || !c.index_ext || c.middle_ext || c.ring_ext || c.pinky_ext)
++    return false;
+   if (c.palm_w < 1.0) return false;
+   const HandPt tt {static_cast<double>(kps[H_THUMB_TIP].x), static_cast<double>(kps[H_THUMB_TIP].y)};
+   const HandPt it {static_cast<double>(kps[H_INDEX_TIP].x), static_cast<double>(kps[H_INDEX_TIP].y)};
+@@ -134,11 +164,14 @@ inline std::string classify_hand_shape(const Kp21& kps) {
+   const auto c_opt = build_hand_ctx(kps);
+   if (!c_opt) return "other";          // short/invalid hand → fail closed
+   const HandCtx& c = *c_opt;
+-  if (is_fist(c))            return "fist";
++  // Resolve specific one-finger poses first. A true fist requires every finger,
++  // including the thumb, to be curled; an extended but diagonal thumb is not a fist.
+   if (is_pinch(kps, c))      return "pinch";
+   if (is_point(c))           return "point";
+-  if (is_thumbs_up(c))       return "thumbs_up";
++  if (is_thumbs_up(c, kps))  return "thumbs_up";
++  if (is_thumbs_down(c, kps)) return "thumbs_down";
+   if (is_open_palm(c))       return "open_palm";
++  if (is_fist(c))            return "fist";
+   return "other";
+ }
+ 
+diff --git a/ca55/app/common/ros/sense/gesture_classifier/src/classifier_node.cpp b/ca55/app/common/ros/sense/gesture_classifier/src/classifier_node.cpp
+index 8c9bded..38add61 100644
+--- a/ca55/app/common/ros/sense/gesture_classifier/src/classifier_node.cpp
++++ b/ca55/app/common/ros/sense/gesture_classifier/src/classifier_node.cpp
+@@ -93,11 +93,14 @@ public:
+     const std::string topic_in   = get_parameter("topic_in").as_string();
+     const std::string topic_out  = get_parameter("topic_out").as_string();
+     const std::string topic_hand = get_parameter("topic_hand_in").as_string();
++    const std::string topic_hand_out = get_parameter("topic_hand_out").as_string();
+     const std::string topic_lock = get_parameter("topic_locked_track_id").as_string();
+     const std::string pose_src   = get_parameter("pose_source").as_string();
+     use_shm_ = (pose_src == "shm");
+ 
+     pub_ = create_publisher<rzv2h_hri_msgs::msg::GestureObservation>(topic_out, cmd_qos);
++    hand_pub_ = create_publisher<rzv2h_human_pose_msgs::msg::HandKeypoints2D>(
++        topic_hand_out, sensor_qos);
+ 
+     if (!use_shm_) {
+       sub_pose_ = create_subscription<rzv2h_human_pose_msgs::msg::HumanPose2DArray>(
+@@ -141,6 +144,7 @@ private:
+     declare_parameter<std::string>("topic_in", "/perception/poses");
+     declare_parameter<std::string>("topic_out", "/perception/gestures");
+     declare_parameter<std::string>("topic_hand_in", "/perception/hand_landmarks");
++    declare_parameter<std::string>("topic_hand_out", "/perception/hand_landmarks");
+     declare_parameter<std::string>("topic_locked_track_id", "/active_track/locked_track_id");
+     // pose_source: "udp" (default) keeps existing bridge→ROS2 path unchanged.
+     // "shm" enables Phase 2 fast path: read from POSIX SHM queues, skip the
+@@ -503,7 +507,9 @@ private:
+               static_cast<float>(hd.crop_y) + hd.lm[k].y * hd.crop_size;
+           msg->keypoints[k].confidence = 1.0f;
+         }
++        hand_pub_->publish(*msg);
+         on_hand(msg);
++        publish_hand_shape(*msg);
+       }
+     }
+   }
+@@ -547,6 +553,35 @@ private:
+     have_hand_     = true;
+   }
+ 
++  void publish_hand_shape(
++      const rzv2h_human_pose_msgs::msg::HandKeypoints2D& hand) {
++    const std::string shape = classify_hand_shape(hand.keypoints);
++    if (shape == "other") return;
++
++    std::string label;
++    if (shape == "open_palm") label = "HAND_OPEN_PALM";
++    else if (shape == "fist") label = "HAND_FIST";
++    else if (shape == "thumbs_up") label = "HAND_THUMBS_UP";
++    else if (shape == "thumbs_down") label = "HAND_THUMBS_DOWN";
++    else if (shape == "point") label = "HAND_POINT";
++    else if (shape == "pinch") label = "HAND_PINCH";
++    else return;
++
++    rzv2h_hri_msgs::msg::GestureObservation msg;
++    msg.header      = hand.header;
++    msg.track_id    = hand.track_id;
++    msg.observation = rzv2h_hri_msgs::msg::GestureObservation::OBS_CUSTOM;
++    msg.label       = label;
++    msg.vocabulary  = "hand_v1";
++    msg.body_part   = rzv2h_hri_msgs::msg::GestureObservation::BODY_UNKNOWN;
++    msg.confidence  = hand.confidence;
++    msg.hold_frames = 1;
++
++    // The controller explicitly maps selected HAND_* labels to actions;
++    // the remaining labels stay observations only.
++    pub_->publish(msg);
++  }
++
+   void on_locked(const std_msgs::msg::UInt32::SharedPtr msg) {
+     if (msg->data != locked_track_id_) {
+       RCLCPP_INFO(get_logger(), "locked_track_id transition %u -> %u",
+@@ -722,6 +757,7 @@ private:
+   // ---- members --------------------------------------------------------
+ 
+   rclcpp::Publisher<rzv2h_hri_msgs::msg::GestureObservation>::SharedPtr pub_;
++  rclcpp::Publisher<rzv2h_human_pose_msgs::msg::HandKeypoints2D>::SharedPtr hand_pub_;
+   rclcpp::Subscription<rzv2h_human_pose_msgs::msg::HumanPose2DArray>::SharedPtr sub_pose_;
+   rclcpp::Subscription<rzv2h_human_pose_msgs::msg::HandKeypoints2D>::SharedPtr sub_hand_;
+   rclcpp::Subscription<std_msgs::msg::UInt32>::SharedPtr sub_locked_;
+diff --git a/ca55/app/common/ros/sense/gesture_classifier/test/test_rules.cpp b/ca55/app/common/ros/sense/gesture_classifier/test/test_rules.cpp
+index 5c1e624..92e41b3 100644
+--- a/ca55/app/common/ros/sense/gesture_classifier/test/test_rules.cpp
++++ b/ca55/app/common/ros/sense/gesture_classifier/test/test_rules.cpp
+@@ -17,6 +17,22 @@ namespace fx  = gesture_classifier::test_fixtures;
+ 
+ namespace {
+ 
++std::vector<gc::HandPt> neutral_hand() {
++  std::vector<gc::HandPt> kps(21);
++  kps[gc::H_WRIST]      = {0, 0};
++  kps[gc::H_THUMB_MCP]  = {10, 0};
++  kps[gc::H_THUMB_TIP]  = {12, 0};
++  kps[gc::H_INDEX_MCP]  = {0, 10};
++  kps[gc::H_INDEX_TIP]  = {0, 12};
++  kps[gc::H_MIDDLE_MCP] = {0, 12};
++  kps[gc::H_MIDDLE_TIP] = {0, 14};
++  kps[gc::H_RING_MCP]   = {-10, 10};
++  kps[gc::H_RING_TIP]   = {-10, 12};
++  kps[gc::H_PINKY_MCP]  = {-15, 5};
++  kps[gc::H_PINKY_TIP]  = {-15, 7};
++  return kps;
++}
++
+ struct Case {
+   const char* name;
+   std::vector<gc::KP> (*fn)();
+@@ -232,6 +248,32 @@ TEST(HandGuard, ShortHandReturnsNulloptFailClosed) {
+   EXPECT_TRUE(gc::build_hand_ctx(full).has_value());
+ }
+ 
++TEST(HandShape, ClassifiesSupportedShapes) {
++  auto fist = neutral_hand();
++  EXPECT_EQ(gc::classify_hand_shape(fist), "fist");
++
++  auto point = neutral_hand();
++  point[gc::H_INDEX_TIP] = {0, 20};
++  EXPECT_EQ(gc::classify_hand_shape(point), "point");
++
++  auto thumb = neutral_hand();
++  thumb[gc::H_THUMB_TIP] = {10, -12};
++  EXPECT_EQ(gc::classify_hand_shape(thumb), "thumbs_up");
++
++  auto pinch = neutral_hand();
++  pinch[gc::H_THUMB_TIP] = {20, 20};
++  pinch[gc::H_INDEX_TIP] = {20, 20};
++  EXPECT_EQ(gc::classify_hand_shape(pinch), "pinch");
++
++  auto palm = neutral_hand();
++  palm[gc::H_THUMB_TIP] = {20, 0};
++  palm[gc::H_INDEX_TIP] = {0, 20};
++  palm[gc::H_MIDDLE_TIP] = {0, 25};
++  palm[gc::H_RING_TIP] = {-20, 20};
++  palm[gc::H_PINKY_TIP] = {-25, 10};
++  EXPECT_EQ(gc::classify_hand_shape(palm), "open_palm");
++}
++
+ int main(int argc, char** argv) {
+   ::testing::InitGoogleTest(&argc, argv);
+   return RUN_ALL_TESTS();
+diff --git a/ca55/app/products/drone/ros/hand_attitude_controller/bringup/hand_attitude_preflight.sh b/ca55/app/products/drone/ros/hand_attitude_controller/bringup/hand_attitude_preflight.sh
+old mode 100644
+new mode 100755
+diff --git a/ca55/app/products/drone/ros/hand_attitude_controller/bringup/hand_attitude_run.sh b/ca55/app/products/drone/ros/hand_attitude_controller/bringup/hand_attitude_run.sh
+old mode 100644
+new mode 100755
+diff --git a/ca55/app/products/drone/ros/hand_attitude_controller/bringup/qgc_track_bridge_run.sh b/ca55/app/products/drone/ros/hand_attitude_controller/bringup/qgc_track_bridge_run.sh
+old mode 100644
+new mode 100755
+diff --git a/tools/drpai/compile_model.sh b/tools/drpai/compile_model.sh
+old mode 100644
+new mode 100755
