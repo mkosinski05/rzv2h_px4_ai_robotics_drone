@@ -56,7 +56,3 @@ board/ca55/.px4_msgs_prebuilt/
 
 # Obsidian Vault
 docs/.obsidian/
-
-# Submodules
-px4/
-src/renesas-robotics-platform/
