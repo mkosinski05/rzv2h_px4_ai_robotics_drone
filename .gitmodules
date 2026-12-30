@@ -1,0 +1,3 @@
+[submodule "px4"]
+	path = px4
+	url = https://github.com/renesas-rdk/PX4-Autopilot.git
