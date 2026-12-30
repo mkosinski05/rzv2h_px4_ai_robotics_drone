@@ -21,7 +21,7 @@
 #            board/ca55/agent/build_micro_xrce_canonical/...   (FastDDS 3.6.1 / FastCDR 2.2.7 / agent lib)
 #
 # WHY mount the PRODUCT ROOT (+ the TVM tree): the build is platform-driven
-# (src/rzv2h-platform/tools/build.sh) and the drone preset needs the DRP-AI runtime at
+# (src/renesas-robotics-platform/tools/build.sh) and the drone preset needs the DRP-AI runtime at
 # ${PRODUCT_ROOT}/../rzv_drp-ai_tvm — both must be visible inside the container.
 #
 # NOTE: this builds the FULL drone agent (DRP-AI + GStreamer H.264). Installing the sysroot deps under
@@ -62,7 +62,7 @@ if [ "$DO_UPDATE" = 1 ]; then
   git -C "$PRODUCT_ROOT" submodule update --init --recursive
 fi
 
-[ -f "$PRODUCT_ROOT/src/rzv2h-platform/tools/build.sh" ] || {
+[ -f "$PRODUCT_ROOT/src/renesas-robotics-platform/tools/build.sh" ] || {
   log_err "platform submodule missing — run: git -C '$PRODUCT_ROOT' submodule update --init --recursive"; exit 1; }
 [ -n "$TVM_HOST" ] || log_warn "rzv_drp-ai_tvm not found next to the product root — the drone AI build will fail without it."
 
@@ -81,9 +81,9 @@ DEPS_CMD=':'
 TVM_MOUNT=(); [ -n "$TVM_HOST" ] && TVM_MOUNT=(-v "$TVM_HOST:/workspace/rzv_drp-ai_tvm:ro")
 
 # Provenance (printed so a one-click build is never mistaken for a blessed pinned build).
-PLAT_HEAD="$(git -C "$PRODUCT_ROOT/src/rzv2h-platform" rev-parse HEAD 2>/dev/null || echo '?')"
-PLAT_DIRTY="$(git -C "$PRODUCT_ROOT/src/rzv2h-platform" status --porcelain 2>/dev/null | head -1)"
-PIN_SHA="$(git -C "$PRODUCT_ROOT" rev-parse :src/rzv2h-platform 2>/dev/null || echo '?')"
+PLAT_HEAD="$(git -C "$PRODUCT_ROOT/src/renesas-robotics-platform" rev-parse HEAD 2>/dev/null || echo '?')"
+PLAT_DIRTY="$(git -C "$PRODUCT_ROOT/src/renesas-robotics-platform" status --porcelain 2>/dev/null | head -1)"
+PIN_SHA="$(git -C "$PRODUCT_ROOT" rev-parse :src/renesas-robotics-platform 2>/dev/null || echo '?')"
 log_info "platform HEAD=$PLAT_HEAD  product pin=$PIN_SHA  dirty=$([ -n "$PLAT_DIRTY" ] && echo yes || echo no)"
 [ "$ALLOW_DIRTY" = 1 ] && log_warn "ALLOW_DIRTY=1 (dirty platform tree permitted — DEV build, not release)"
 [ "$ALLOW_PIN_MISMATCH" = 1 ] && log_warn "ALLOW_PIN_MISMATCH=1 (platform HEAD may differ from product pin — DEV build)"
@@ -102,11 +102,11 @@ docker run --rm --privileged \
     $DEPS_CMD
     git config --global --add safe.directory '*'
     cd $CONTAINER_PROJECT
-    bash src/rzv2h-platform/tools/build.sh --product drone --component agent --product-root $CONTAINER_PROJECT
+    bash src/renesas-robotics-platform/tools/build.sh --product drone --component agent --product-root $CONTAINER_PROJECT
   "
 
 BIN="$PRODUCT_ROOT/board/ca55/agent/build_platform/CustomXRCEAgent"
 log_info "BUILD OK (platform $PLAT_HEAD) → $BIN"
 file "$BIN" 2>/dev/null || true
 log_info "Before deploying to a board, run the runtime-closure preflight:"
-log_info "  src/rzv2h-platform/tools/check-agent-runtime-closure.sh $BIN board/ca55/agent/build_micro_xrce_canonical <board-ip>"
+log_info "  src/renesas-robotics-platform/tools/check-agent-runtime-closure.sh $BIN board/ca55/agent/build_micro_xrce_canonical <board-ip>"

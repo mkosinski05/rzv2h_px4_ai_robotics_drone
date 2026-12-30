@@ -88,8 +88,10 @@ set(STACK_ANALYSIS_FLAGS "-fstack-usage")
 #             -fdiagnostics-color=always — cosmetic, pollutes CI logs.
 set(GNU_PARITY_FLAGS "-fno-builtin-printf -fno-strength-reduce -Wformat=1 -Wunused-but-set-variable -Wno-format-truncation -Wno-stringop-truncation")
 
-set(CMAKE_C_FLAGS_INIT "${ARM_COMMON_FLAGS} ${STACK_ANALYSIS_FLAGS} ${GNU_PARITY_FLAGS} -ffunction-sections -fdata-sections -fno-strict-aliasing -fno-unwind-tables -fno-asynchronous-unwind-tables -Wall -Wextra")
-set(CMAKE_CXX_FLAGS_INIT "${ARM_COMMON_FLAGS} ${STACK_ANALYSIS_FLAGS} ${GNU_PARITY_FLAGS} -ffunction-sections -fdata-sections -fno-strict-aliasing -fno-exceptions -fno-rtti -fno-threadsafe-statics -fno-use-cxa-atexit -fno-unwind-tables -fno-asynchronous-unwind-tables -fexceptions -Wall -Wextra")
+# RZV_LOG_DEFINES (env, set by compile.sh log-level variants, e.g. "-DDEBUG_BUILD -DRZV_DEVICE_DEBUG_ENABLED=1")
+# is appended to both C and C++ flags. Empty for the Normal build.
+set(CMAKE_C_FLAGS_INIT "${ARM_COMMON_FLAGS} ${STACK_ANALYSIS_FLAGS} ${GNU_PARITY_FLAGS} -ffunction-sections -fdata-sections -fno-strict-aliasing -fno-unwind-tables -fno-asynchronous-unwind-tables -Wall -Wextra $ENV{RZV_LOG_DEFINES}")
+set(CMAKE_CXX_FLAGS_INIT "${ARM_COMMON_FLAGS} ${STACK_ANALYSIS_FLAGS} ${GNU_PARITY_FLAGS} -ffunction-sections -fdata-sections -fno-strict-aliasing -fno-exceptions -fno-rtti -fno-threadsafe-statics -fno-use-cxa-atexit -fno-unwind-tables -fno-asynchronous-unwind-tables -fexceptions -Wall -Wextra $ENV{RZV_LOG_DEFINES}")
 set(CMAKE_EXE_LINKER_FLAGS_INIT "${ARM_COMMON_FLAGS} -Wl,--gc-sections -specs=nosys.specs")
 
 if(NOT DEFINED CMAKE_C_FLAGS_DEBUG OR CMAKE_C_FLAGS_DEBUG STREQUAL "")

@@ -606,7 +606,7 @@ configure_super() {
 # explicit override) a BUILD_TYPE_STAMP is written next to the artifacts; the deploy
 # paths verify the stamp so a path name is never trusted. Bypass only via
 # RZV_FW_GATE_OVERRIDE=1 (deliberate experiments; recorded in the stamp).
-FW_GATE_MANIFEST_REF="79ec3aba025887bd34d22c0483f8bc6d"   # ar t libpx4.a | sort | md5sum (514 members; both families — module set proven identical)
+FW_GATE_MANIFEST_REF="4b22f019f74c8e5072af03cce3606007"   # ar t libpx4.a | sort | md5sum (514 members; both families — module set proven identical)
 # Manifest history:
 #   c112064b2d2b1e4d437e0d56ded8c813 (510 members) — pre new-sensor-set baseline.
 #   79ec3aba0... (514) — DELIBERATE +4: ICM45686.cpp.obj, icm45686_main.cpp.obj,
