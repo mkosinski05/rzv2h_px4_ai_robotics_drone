@@ -30,7 +30,7 @@ If you have a physical serial debug cable connected to the drone (using `picocom
     ```bash
     mkdir -p /root/.ssh
     chmod 700 /root/.ssh
-    echo "PASTE_YOUR_COPIED_KEY_STRING_HERE" >> /root/.ssh/authorized_keys
+    echo "PASTE_YOUR_COPIED_KEY_STRING_HERE" | sudo tee /root/.ssh/authorized_keys > /dev/null
     chmod 600 /root/.ssh/authorized_keys
     ```
     
