@@ -1,0 +1,21 @@
+# rzv2h CustomXRCEAgent unit — rendered per product by tools/render_systemd.py (products/<p>.yaml systemd_vars).
+[Unit]
+Description=Custom XRCE-DDS Agent (OpenAMP/RPMsg bridge CR8 <-> ROS2)@DESC_SUFFIX@
+@EXTRA_UNIT_DIRECTIVES@
+After=sysinit.target
+Conflicts=shutdown.target
+Before=shutdown.target
+
+[Service]
+Type=simple
+User=root
+@SERVICE_ENV@
+ExecStart=@EXEC_START@
+Restart=on-failure
+RestartSec=3
+# SIGINT for a clean OpenAMP/UIO teardown (SIGKILL can leave the vrings wedged).
+KillSignal=SIGINT
+TimeoutStopSec=10
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,13 @@
+# Enable/disable the follower OFFBOARD loop and optionally override targets.
+# Pass 0.0 (the message default) to keep the currently configured value.
+
+bool enable
+float32 desired_distance_m
+float32 desired_height_m
+# When true, snapshot the currently measured distance at engage time and use
+# it as desired_distance_m. Overrides desired_distance_m if a finite measure-
+# ment is available; falls back to the explicit field otherwise.
+bool capture_distance
+---
+bool success
+string message

@@ -1,0 +1,10 @@
+rzv2h_follow_twist:
+  ros__parameters:
+    target_size_ratio: 0.06   # desired bbox_area/frame_area (tune for preferred distance ~1.5m)
+    kp_yaw:            1.0    # rad/s per normalised horizontal offset
+    kp_fwd:            0.4    # m/s per size error
+    v_max:             0.5    # max linear speed m/s
+    yaw_rate_max:      1.2    # max yaw rate rad/s
+    lost_timeout_s:    1.0    # stop after N seconds without detection
+    deadband_cx:       0.05   # ignore horizontal offsets < 5% frame width
+    deadband_size:     0.01   # ignore size errors < 1% frame area

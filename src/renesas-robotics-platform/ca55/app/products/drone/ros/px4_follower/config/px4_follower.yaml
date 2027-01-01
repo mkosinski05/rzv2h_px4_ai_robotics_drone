@@ -1,0 +1,150 @@
+/**:
+  ros__parameters:
+    # ═══════════════════════════════════════════════════════════════════════
+    # INDOOR vs OUTDOOR checklist — params that must change between modes:
+    #
+    #   Param                  Indoor (current)   Outdoor (GPS)
+    #   ─────────────────────  ─────────────────  ─────────────────────
+    #   require_xy_valid       false              true
+    #   desired_height_m       7.0 (test)         ≥15.0 (clear obstacles)
+    #   desired_distance_m     10.0 (test)        20–30 (open space)
+    #   forward.v_max          5.0 m/s (ok)       8–10 m/s (optional)
+    #
+    # Also change in px4/boards/renesas/rzv/init/rc.board_defaults.cmds:
+    #   COM_OF_NOEST   1 (indoor)  →  0 (outdoor, re-enable XY estimate check)
+    #   COM_FLTMODE4   1 (Altitude)→  4 (Hold, smoother Offboard transition)
+    # ═══════════════════════════════════════════════════════════════════════
+
+    # ----- Camera intrinsics (calibrate once with OpenCV chessboard).
+    # Defaults are a generic Logitech C270 @640x480 (HFOV ~60 deg).
+    camera.width: 640
+    camera.height: 480
+    camera.fx: 525.0
+    camera.fy: 525.0
+    camera.cx: 320.0
+    camera.cy: 240.0
+
+    # ----- Camera mount on body (Forward-Right-Down body frame).
+    # Camera looks forward; positive pitch = nose-down.
+    camera_to_body.pitch_deg: 10.0
+    camera_to_body.yaw_deg: 0.0
+    camera_to_body.roll_deg: 0.0
+
+    # ----- Target geometry.
+    target.assumed_height_m: 1.7
+    target.max_age_ms: 200.0
+
+    # ----- Setpoint targets (overridable via /px4_follower/set_follow_enable).
+    # Person-centering demo defaults: hover ~1 m, capture initial person distance
+    # at engage time (engage_centering.py uses capture_distance=true).
+    desired_distance_m: 2.5
+    desired_height_m: 1.0
+
+    # ----- Forward (body x) PI loop on distance error.
+    # Conservative gains for the indoor person-centering demo.
+    forward.kp: 0.5
+    forward.ki: 0.05
+    forward.deadband_m: 0.3
+    forward.v_max: 1.0
+    forward.a_max: 1.0
+
+    # ----- Yaw rate loop on horizontal bearing error.
+    # Conservative for indoor; raise for outdoor open-area flight.
+    yaw.kp: 0.8
+    yaw.ki: 0.0
+    yaw.deadband_rad: 0.035   # ~2 deg
+    yaw.rate_max_rad: 0.5     # ~29 deg/s
+
+    # ----- Vertical (z) loop on altitude error.
+    vertical.kp: 0.8
+    vertical.ki: 0.1
+    vertical.deadband_m: 0.3
+    vertical.v_max: 2.0
+
+    # ----- Distance low-pass filter (single-pole), tau seconds.
+    distance.lpf_tau_s: 0.3
+    distance.min_m: 1.0
+    distance.max_m: 30.0
+
+    # ----- Distance estimation method.
+    # "height": pinhole back-projection from bbox height (+ camera pitch
+    #           compensation). Independent of altitude. Sensitive to the
+    #           assumed person height (target.assumed_height_m).
+    # "ground": flat-ground homography from the bbox foot point and the
+    #           drone altitude (-VehicleLocalPosition.z). Independent of
+    #           person height. Requires feet visible and a valid altitude.
+    # "fused":  use "ground" when its preconditions hold (altitude valid and
+    #           above ground_min_altitude_m, foot below horizon by at least
+    #           ground_min_foot_pitch_deg, bbox bottom within
+    #           ground_max_foot_frac of frame top), else "height". Default.
+    distance.method: fused
+    distance.ground_min_altitude_m: 1.0
+    distance.ground_min_foot_pitch_deg: 5.0
+    distance.ground_max_foot_frac: 0.95
+
+    # ----- Setpoint range hard limits (rejected outside).
+    # Lowered for indoor person-centering demo — need to allow ~1.5–6m
+    # standoff and ~0.7–3m hover height.
+    desired_distance_m_min: 1.5
+    desired_distance_m_max: 30.0
+    desired_height_m_min: 0.7
+    desired_height_m_max: 30.0
+
+    # ----- State-machine timeouts.
+    # User-requested 2 s lost-track timeout: FOLLOW→HOLD after 2 s with no
+    # fresh detection; HOLD→DISENGAGE after another 2 s without recovery.
+    target_loss_grace_s: 2.0
+    target_loss_disengage_s: 4.0
+    engage_ramp_s: 1.0
+
+    # ----- Loop rate.
+    # 20 Hz is sufficient for human-following (PX4 requires >2 Hz to stay in Offboard).
+    # 50 Hz was causing DDS load on CPU3, competing with video encoding → video lag.
+    setpoint_rate_hz: 20.0
+
+    # ----- Indoor / no-GPS mode.
+    # false: skip xy_valid/v_xy_valid gate — allows Offboard yaw-tracking indoors
+    #        without GPS. Forward velocity still commands; EKF2 may drift in XY.
+    # true:  require full GPS position lock before engaging (outdoor GPS flight).
+    require_xy_valid: false
+
+    # ----- Indoor test mode (no GPS / no optical flow).
+    # true:  drop xy velocity command. Setpoint becomes vel={NaN,NaN,vz},
+    #        acc={0,0,NaN}: drone yaws toward target + holds altitude, but
+    #        does NOT command forward velocity. Use to verify the perception
+    #        → DDS → PX4 chain end-to-end without GPS triggering "invalid
+    #        setpoints / Failsafe: blind land" from mc_pos_control.
+    #        WARNING: drone will not auto-hold xy position — pilot must keep
+    #        RC ready (drift due to wind / attitude noise possible).
+    # false: full velocity command — REQUIRED for the person-centering demo
+    #        to actually command forward/back motion. Default for the demo.
+    # Override on the bench via the demo launch file:
+    #   ros2 launch px4_follower demo_person_centering.launch.py \
+    #        indoor_test_mode:=true
+    indoor_test_mode: false  # false = full velocity mode (needed for orbit lateral to work)
+
+    # freeze_forward: zero forward PI so drone doesn't auto-chase distance.
+    # Lateral orbit (vy) still flows through. Requires indoor_test_mode=false.
+    freeze_forward: false
+
+    # yaw_as_orbit: treat YAW_LEFT → ORBIT_LEFT (CCW), YAW_RIGHT → ORBIT_RIGHT (CW).
+    # YAW arm pose is easier to hold than the strict ORBIT elbow-at-shoulder pose.
+    # Needs lock (global_lock_gate applies). Disable when ORBIT poses become reliable.
+    yaw_as_orbit: true
+
+    # ----- Phase O3 — orbit overlay (driven by gesture_classifier ORBIT_*).
+    # Active only in FOLLOW state when /perception/gestures publishes an
+    # ORBIT gesture whose track_id matches the currently-followed target.
+    # ORBIT_LEFT  → +tangential body vy (CCW), yaw still tracks target via PI.
+    # ORBIT_RIGHT → -tangential body vy (CW).
+    # ORBIT_UP    → climb at climb_speed_mps, gated when target bbox_cy_norm
+    #               exceeds bottom_edge_stop_norm (would lose target framing).
+    # ORBIT_DOWN  → descend at descend_speed_mps.
+    orbit:
+      tangential_speed_mps: 0.6
+      climb_speed_mps: 0.3
+      descend_speed_mps: 0.3
+      # bbox_cy_norm: -1=top edge, 0=center, +1=bottom edge. 0.85 ≈ near bottom.
+      bottom_edge_stop_norm: 0.85
+      # Drop the orbit overlay if no fresh gesture within this window.
+      intent_max_age_ms: 200.0

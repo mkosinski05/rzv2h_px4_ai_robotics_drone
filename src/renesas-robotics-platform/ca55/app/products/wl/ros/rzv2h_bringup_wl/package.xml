@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>rzv2h_bringup_wl</name>
+  <version>0.0.1</version>
+  <description>
+    Wheel-legged (WL) product selection/launch metapackage. Its exec_depends enumerate the
+    WL node set (shared common nodes + WL-only nodes). Skeleton in Phase 1; grown as WL
+    packages migrate into app/products/wl/ros. Build with
+    `colcon --packages-up-to rzv2h_bringup_wl`.
+  </description>
+  <maintainer email="chung.nguyen.xe@renesas.com">chung</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <!-- WL node set = NEUTRAL common baseline + opted-in capabilities + WL-only nodes.
+       capabilities (products/wl.yaml): perception_2d (feeds wl_follower) + mobile_base_follow. -->
+  <exec_depend>rzv2h_bringup_common</exec_depend>
+  <!-- perception_2d (was inherited from the common baseline before the capability neutralization);
+       produces the rzv2h_perception_2d_msgs tracks wl_follower consumes. -->
+  <exec_depend>active_track_detector</exec_depend>
+  <exec_depend>active_track_tracker</exec_depend>
+  <exec_depend>active_track_selector</exec_depend>
+  <exec_depend>rzv2h_follow_twist</exec_depend>
+  <exec_depend>rzv2h_chassis_bridge</exec_depend>
+  <exec_depend>wl_sil_node</exec_depend>
+  <exec_depend>wl_follower</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

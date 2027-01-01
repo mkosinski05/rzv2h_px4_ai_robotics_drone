@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>hand_attitude_controller</name>
+  <version>0.1.0</version>
+  <description>
+    Hand-gesture attitude-mirror controller (Phase 1, props-off). Consumes the agent's
+    /rzv2h_hand SHM ring, extracts a roll-only hand orientation, and publishes a PX4 OFFBOARD
+    attitude setpoint (q_d) + heartbeat. Includes a startup preflight-param gate, a runtime
+    graph guard with explicit-disarm HARD_FAIL, and an RC enable gate. Does not arm or switch
+    mode — the pilot owns arming + OFFBOARD on the RC.
+  </description>
+
+  <maintainer email="chung.nguyen.xe@renesas.com">chungnguyen</maintainer>
+  <license>BSD-3-Clause</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>px4_msgs</depend>
+  <depend>std_msgs</depend>
+  <!-- rzv2h_shm: canonical SHM ABI header (pose_shm.hpp), consumed from the shared package -->
+  <depend>rzv2h_shm</depend>
+
+  <test_depend>ament_cmake_gtest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

@@ -1,0 +1,52 @@
+# freertos-port version marker
+#
+# Format: MAJOR.MINOR.PATCH
+# Bump MINOR when adding new POSIX symbols or changing observable behaviour.
+# Bump PATCH for bug fixes and cosmetic changes.
+# Bump MAJOR for breaking ABI changes (rare).
+#
+# The pinned commit is NOT recorded here (it would be circular with the commit that bumps
+# this file). The source of truth for "which platform commit" is the CONSUMER's pin —
+# WL's git submodule gitlink (src/rzv2h-platform) or a product .repos manifest. This file
+# is the human-readable SEMANTIC marker; freertos-diff.sh is the byte-level drift gate.
+VERSION=1.2.0
+
+# Changelog
+#   1.2.0 — DRONE/PX4 consumption (B1). Forward-ported the drone's PX4-specific shim deltas
+#           into core, ALL under #if defined(__PX4_FREERTOS) so non-PX4 (WL) projection is
+#           byte-for-byte unchanged:
+#             - FreeRTOS_POSIX_pthread_mutex.c: PX4 mutex-init-failure diagnostics
+#               (prvReportMutexInitFailure), xCreated success-capture, lazy-init failure
+#               returns EINVAL instead of configASSERT (do-not-crash-the-flight-stack), and
+#               pthread_mutex_init failure resets *pxMutex (caller-owned storage) instead of
+#               vPortFree. Platform null-guards (destroy/attr_*) are kept UNCONDITIONALLY.
+#             - PX4 header stubs (guarded): fcntl.h (fcntl() + sys/file.h struct flock/F_*),
+#               signal.h (sigset_t/sigaction), sys/ioctl.h (extern "C"), sys/types.h
+#               (pthread_key_t), unistd.h (symlink/getcwd/chdir/getpid). New file
+#               include/FreeRTOS_POSIX/sys/file.h, included ONLY from fcntl.h under the guard.
+#             - freertos-port.cmake: rzv2h_attach_freertos_posix() gains fail-closed
+#               EXCLUDE_SOURCES (allowlist = FreeRTOS_POSIX_unistd.c only — PX4 supplies its
+#               own sleep/usleep); include/FreeRTOS_POSIX added to the -I set.
+#           No change to the non-PX4 consumer (WL pins this but
+#           does not attach the shim).
+#   1.1.0 — freertos-port made a STANDALONE consumable package: added the full POSIX
+#           header tree under include/ (FreeRTOS_POSIX.h, _internal.h, _types.h,
+#           FreeRTOS_POSIX/*, private/*, portable/FreeRTOS_POSIX_portable_default.h —
+#           vendor board defaults intentionally omitted) and a CMake consumption helper
+#           freertos-port.cmake (rzv2h_attach_freertos_posix(<target>) + the
+#           rzv2h::freertos_posix_headers INTERFACE target). Products consume the shim
+#           via the helper instead of an in-repo copy. No source-behaviour change.
+#   1.0.0 — initial move (portable/ + posix-shim/) with the WL mutex null-guard delta.
+#
+# Delta history:
+#   - vs the (now-deleted) WL repo src/freertos_posix/ (captured 2026-05-28): platform added
+#     null/error-checking in the mutex attr/destroy paths (kept UNCONDITIONAL).
+#   - vs the drone repo src/freertos_posix/ (1.2.0, B1): the drone's PX4 enhancements are now
+#     in core under #if defined(__PX4_FREERTOS); the drone-under-PX4 projection equals its old
+#     in-repo file (modulo the platform null-guards it gains) — see expected-diff.txt.
+#
+# DRIFT GATE RETIRED for WL: WL deleted its local src/freertos_posix (freertos-port
+# unification Step F) and consumes this package via its git submodule; the submodule gitlink
+# is the guard. tools/freertos-diff.sh now graceful-skips when no product local copy exists,
+# and expected-diff.txt is historical (kept for reference / a future product that carries a
+# local copy — e.g. a separate drone/PX4 evaluation).

@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>rzv2h_bringup_common</name>
+  <version>0.0.1</version>
+  <description>
+    NEUTRAL baseline selection/launch metapackage: only truly runtime-neutral common nodes used by
+    EVERY RZ/V2H product (incl. a future 6-DOF arm / dexterous hand). It must NOT pull any capability
+    (perception/gesture/follow/manipulation) — those are opted into by each product's own bringup per
+    its product yaml capabilities list. Build with `colcon --packages-up-to rzv2h_bringup_common`.
+  </description>
+  <maintainer email="chung.nguyen.xe@renesas.com">chung</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <!-- The common bringup MUST stay capability-free so arm/hand don't
+       inherit ActiveTrack. perception_2d (active_track_detector/tracker/selector) moved to the product
+       bringups that declare it. The physical dir repartition (app/capabilities/perception_2d) + the
+       capability-based msg split land in the #1/#2 flag-day; this is the load-bearing neutralization.
+       No capability exec_depends here — intentionally empty baseline. -->
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

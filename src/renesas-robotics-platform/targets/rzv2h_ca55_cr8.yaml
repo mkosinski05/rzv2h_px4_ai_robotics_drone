@@ -1,0 +1,14 @@
+# Target axis — the SoC/core mapping a product build targets.
+# Referenced by products/<product>.yaml `target:`. Used by the systemd renderer and
+# (later) the model.lock target check. This is the ACTIVE target.
+name: rzv2h_ca55_cr8
+description: >-
+  Renesas RZ/V2H. Application processor = CA55 cluster (Linux/ROS2 Jazzy);
+  realtime core = CR8 (FreeRTOS). IPC over OpenAMP/RPMsg.
+app_core: ca55
+app_os: linux
+rt_core: cr8
+rt_os: freertos
+# Substitution vars available to the systemd renderer and model artifact paths:
+vars:
+  ARTIFACT_TARGET_DIR: rzv2h_ca55_cr8

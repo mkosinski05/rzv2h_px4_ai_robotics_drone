@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>rzv2h_chassis_bridge</name>
+  <version>0.1.0</version>
+  <description>
+    CA55-side bridges for the RZ/V2H chassis pipeline:
+    cmd_bridge_node (/cmd_vel -> /wl/in/cmd_body) and
+    odom_to_tf_node (/odom -> odom -> base_footprint on /tf).
+    Bridge V1 (Phase 4) per docs/wl_chassis_interfaces.md.
+  </description>
+  <maintainer email="chung.nguyen.xe@renesas.com">chungnguyen</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>geometry_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>tf2</depend>
+  <depend>tf2_ros</depend>
+  <depend>tf2_geometry_msgs</depend>
+  <depend>rzv2h_chassis_msgs</depend>
+  <depend>diagnostic_msgs</depend>
+
+  <test_depend>ament_cmake_gtest</test_depend>
+  <test_depend>launch_testing</test_depend>
+  <test_depend>launch_testing_ament_cmake</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

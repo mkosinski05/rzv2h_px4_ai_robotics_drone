@@ -1,0 +1,238 @@
+{
+  "$schema_note": "WL uXRCE-DDS contract between the CR8 client (Micro-XRCE-DDS-Client + cr8_dds_*) and the CA55 CustomXRCEAgent (wl preset). CI must verify both sides match this file; WL .repos must pin the exact rzv2h-platform SHA that contains it. See shared/contracts/README (Phase A of the unify plan).",
+  "product": "wl",
+  "version": 3,
+  "version_history": {
+    "1": "Phase A: transport policy + topic/QoS/MTU/stream contract; workarounds documented as NOT in core (root-fix deferred to Phase B).",
+    "2": "Phase C0.1 (ABI/CI scaffolding ONLY — mechanism NOT yet ported): established the rsc_table.h shared-ABI artifact (reset_epoch handshake tail + status offset) across all copies + the cross-copy drift CI, and replaced workarounds_NOT_in_core with root_fixes_required stating what the core MUST contain once ported. The B1/B2/B3 MECHANISMS are forward-ported in C0.2/C0.3; core_has_root_fixes flips true only in the C0-final commit. WL must NOT pin a partial-C0 SHA.",
+    "3": "Phase C0.4 (C0-FINAL): the B2 reset_epoch recovery mechanism is now in core (C0.2) capability-gated by openamp_reset_epoch_recovery, B3 (no idle watchdog) verified already-satisfied in core (C0.3), and the WL plugin ENABLES the capability. core_has_root_fixes=true. THIS is the first SHA WL may pin (C1). Subject to SuperBuild cross-build (preset-wl + preset-drone) + drone HIL smoke passing.",
+    "6": "Phase B2 (session engine move): generic XRCE session engine -> platform cr8/dds/cr8_dds_session_engine.cpp; config v2 (endpoint_dest_addr; on_topic_data receives the live ucdrBuffer; entity table handle/object_id split + parent chain + per-DATAREADER request_data/delivery control); fail-closed validation TU (host-tested negative matrix); WL adapter (CmdBody deser/ingress/jump) product-local PERMANENTLY in cr8_dds_wl_adapter.cpp; session pins re-pointed to the WL strong config TU; dds_product_config section + VERSION/DEST_ADDR/ENTITY_COUNT/DC pins added.",
+    "5": "Phase B1 (transport move): cr8_openamp_transport.{cpp,h} moved WL -> platform cr8/dds/, all product couplings inverted through cr8_dds_product_config() v1 (providers, endpoint name/addr, ingress/first-sample resets). WL provides the strong config (cr8_dds_product_config_wl.cpp — UXRCE_EPT_NAME/ADDR pins re-pointed there; CR8_OPENAMP_RX_POLL_FALLBACK pin re-pointed to the platform engine file). Session engine split = B2.",
+    "4": "Phase B0 (API/contract only — NO code move, NO WL runtime change): pinned session.key/domain; added cr8/dds/cr8_dds_product_config.h v1 (single weak/strong seam) + fail-on-weak fw gate + tools/check-wl-xrce-contract.py drift checker. QoS truth confirmed from the session XML that built the live .140 fw: RELIABLE+TRANSIENT_LOCAL (docs/wl_chassis_interfaces.md row corrected — it wrongly said BEST_EFFORT/VOLATILE)."
+  },
+  "agent_side": {
+    "plugin": "wl",
+    "policy_source": "ca55/agent/plugins/wl/agent_plugin_wl.cpp:agent_plugin_transport_policy()",
+    "core_has_root_fixes": true,
+    "core_has_root_fixes_comment": "TRUE as of C0-final (C0.4). B2 mechanism is in ca55/agent/core (platform_info.c reset_epoch barrier + peer-reset detector + signal-safe poison; custom_agent.cpp two-body reconnect orchestration), capability-gated by the policy field openamp_reset_epoch_recovery. B1 pure-ISR is a CR8-firmware concern (per-product). B3 (no idle watchdog) was already satisfied in core. WL enables the capability; drone/legacy keeps it false.",
+    "capability_gating_comment": "Once ported, the B2 reset_epoch barrier and B1 pure-ISR default are ENABLED PER PRODUCT POLICY, not unconditionally. WL enables them (its CR8 implements the tail ABI + ack-on-wait-path). Drone stays legacy/noop unless/until its CR8 gains the same ABI + a reboot-matrix sign-off — an unconditional barrier would fail-closed on a drone CR8 that never acks."
+  },
+  "c1_pinning_gates": {
+    "comment": "C0-final is the first WL-pinnable SHA, but WL (.repos) must NOT pin it and C2 must NOT delete the WL agent copy until ALL of these pass. The platform core agent is statically checked (drift CI + RSCTBL_STATIC_ASSERT + brace balance) but NOT yet compiled at the C0-final commit.",
+    "gates": [
+      "SuperBuild cross-build RZV2H_PRODUCT=wl (compile-verifies core + wl plugin)",
+      "SuperBuild cross-build RZV2H_PRODUCT=drone (compile-verifies core + noop/legacy; cap must be false)",
+      "CMake configure-time rsc_table ABI check (check-rsctbl-abi.py) + WL-side all-4-header drift check (pass the 2 WL copies as args)",
+      "Drone HIL smoke with openamp_reset_epoch_recovery=false (regression guard, not build-only)",
+      "WL consumed-core-agent HW matrix (cold + 20x CA55-restart soak + CR8-only J-Link reset reconnect + concurrent-restart + B1 pos/neg) BEFORE deleting the WL agent copy (C2)"
+    ]
+  },
+  "rsc_table_abi": {
+    "comment": "Phase C0.1 shared OpenAMP resource-table ABI (the B2 reset_epoch handshake tail). All copies MUST agree on the ABI signature (offsets/size/constants/branches), not necessarily full file text; enforced at build time by RSCTBL_STATIC_ASSERT in each header and at CI time across copies by tools/check-rsctbl-abi.py.",
+    "rsctbl_phys_base": "0x42f00000",
+    "map_size_bytes": "0x1000",
+    "virtio_id_rpmsg": 7,
+    "vdev": 0,
+    "num_vrings": 2,
+    "reset_epoch_offset": "0x70",
+    "cr8_reset_ack_epoch_offset": "0x74",
+    "rpmsg_vdev_status_offset": "0x44",
+    "struct_sizeof": "0x78",
+    "enforcement": "RSCTBL_STATIC_ASSERT in each header proves the COMPILED layout (build-time, both __GNUC__ and __ICCARM__ branches); tools/check-rsctbl-abi.py proves the TEXT signature agrees across all copies (CI, pre-build, cross-repo). Regex alone cannot prove IAR packing — the static asserts are the source of truth for compiled layout.",
+    "owner_writes": {
+      "reset_epoch": "CA55 agent",
+      "cr8_reset_ack_epoch": "CR8"
+    },
+    "header_copies": [
+      "ca55/agent/core/rsc_table.h",
+      "cr8/openamp/rsc_table.h",
+      "wheel_legged_robot/src/soc_platform/rsc_table.h"
+    ],
+    "both_compiler_branches": [
+      "__GNUC__/__CC_ARM",
+      "__ICCARM__"
+    ]
+  },
+  "ci_drift_check": {
+    "comment": "Two-way check (Phase C1). For each entry, the named CR8 constant/value must equal the contract value; CI fails on mismatch or on a floating (non-pinned) platform ref.",
+    "rsc_table_abi_check": "tools/check-rsctbl-abi.py (pass all rsc_table.h copies in scope; exit non-zero on offset/size/PA/branch drift across copies)",
+    "cr8_constants_to_verify": [
+      {
+        "name": "SESSION_KEY",
+        "file": "src/app/drivers/cr8_dds_client/cr8_dds_product_config_wl.cpp",
+        "must_equal": "session.key"
+      },
+      {
+        "name": "CR8_OPENAMP_RX_POLL_FALLBACK",
+        "file": "${PLATFORM_ROOT}/cr8/dds/cr8_openamp_transport.cpp",
+        "must_equal": "root_fixes_required.B1_pure_isr_rx.cr8_fallback_default"
+      },
+      {
+        "name": "reset_epoch",
+        "file": "${PLATFORM_ROOT}/cr8/openamp/rsc_table.h",
+        "must_equal": "rsc_table_abi.reset_epoch_offset (via RSCTBL_STATIC_ASSERT)"
+      },
+      {
+        "name": "cr8_reset_ack_epoch",
+        "file": "${PLATFORM_ROOT}/cr8/openamp/rsc_table.h",
+        "must_equal": "rsc_table_abi.cr8_reset_ack_epoch_offset (via RSCTBL_STATIC_ASSERT)"
+      },
+      {
+        "name": "UXRCE_EPT_ADDR",
+        "file": "src/app/drivers/cr8_dds_client/cr8_dds_product_config_wl.cpp",
+        "must_equal": "transport_policy.uxrce_local_addr"
+      },
+      {
+        "name": "UXRCE_EPT_NAME",
+        "file": "src/app/drivers/cr8_dds_client/cr8_dds_product_config_wl.cpp",
+        "must_equal": "transport_policy.uxrce_service_name"
+      },
+      {
+        "name": "UXR_CONFIG_CUSTOM_TRANSPORT_MTU",
+        "file": "${PLATFORM_ROOT}/third_party/Micro-XRCE-DDS-Client/CMakeLists.txt",
+        "must_equal": "openamp.custom_transport_mtu_bytes"
+      },
+      {
+        "name": "OUT_RELIABLE_BUF_SIZE",
+        "file": "src/app/drivers/cr8_dds_client/cr8_dds_product_config_wl.cpp",
+        "must_equal": "reliable_streams.out_buf_bytes"
+      },
+      {
+        "name": "IN_RELIABLE_BUF_SIZE",
+        "file": "src/app/drivers/cr8_dds_client/cr8_dds_product_config_wl.cpp",
+        "must_equal": "reliable_streams.in_buf_bytes"
+      },
+      {
+        "name": "RELIABLE_HISTORY",
+        "file": "src/app/drivers/cr8_dds_client/cr8_dds_product_config_wl.cpp",
+        "must_equal": "reliable_streams.history"
+      },
+      {
+        "name": "CMDBODY_TOPIC_NAME",
+        "file": "src/app/drivers/cr8_dds_client/cr8_dds_product_config_wl.cpp",
+        "must_equal": "entities.topics[0].dds_topic"
+      },
+      {
+        "name": "CR8_DDS_PRODUCT_CONFIG_VERSION",
+        "file": "${PLATFORM_ROOT}/cr8/dds/cr8_dds_product_config.h",
+        "must_equal": "dds_product_config.version"
+      },
+      {
+        "name": "UXRCE_EPT_DEST_ADDR",
+        "file": "src/app/drivers/cr8_dds_client/cr8_dds_product_config_wl.cpp",
+        "must_equal": "transport_policy.uxrce_dest_addr"
+      },
+      {
+        "name": "WL_DDS_ENTITY_COUNT",
+        "file": "src/app/drivers/cr8_dds_client/cr8_dds_product_config_wl.cpp",
+        "must_equal": "dds_product_config.entity_count"
+      },
+      {
+        "name": "WL_DDS_DC_MAX_SAMPLES",
+        "file": "src/app/drivers/cr8_dds_client/cr8_dds_product_config_wl.cpp",
+        "must_equal": "dds_product_config.delivery_control.max_samples"
+      },
+      {
+        "name": "WL_DDS_DC_MAX_ELAPSED",
+        "file": "src/app/drivers/cr8_dds_client/cr8_dds_product_config_wl.cpp",
+        "must_equal": "dds_product_config.delivery_control.max_elapsed_time"
+      },
+      {
+        "name": "WL_DDS_DC_MAX_BPS",
+        "file": "src/app/drivers/cr8_dds_client/cr8_dds_product_config_wl.cpp",
+        "must_equal": "dds_product_config.delivery_control.max_bytes_per_second"
+      },
+      {
+        "name": "WL_DDS_DC_MIN_PACE",
+        "file": "src/app/drivers/cr8_dds_client/cr8_dds_product_config_wl.cpp",
+        "must_equal": "dds_product_config.delivery_control.min_pace_period"
+      }
+    ]
+  },
+  "transport_policy": {
+    "uxrce_service_name": "rpmsg-service-1",
+    "uxrce_local_addr": "0x0",
+    "uxrce_dest_addr": "0x0",
+    "uxrce_send_bind_ping": true,
+    "uxrce_send_plaintext_handshake": false,
+    "comment": "Matches agent_plugin_wl.cpp agent_plugin_transport_policy() and the CR8 client UXRCE_EPT_ADDR pre-seed (WL strong config cr8_dds_product_config_wl.cpp; engine = platform cr8/dds/cr8_openamp_transport.cpp since B1)."
+  },
+  "openamp": {
+    "vdev": 0,
+    "shared_with": [
+      "rpmsg-service-0 (RPC, not created on CR8 in wl build)"
+    ],
+    "custom_transport_mtu_bytes": 512
+  },
+  "reliable_streams": {
+    "out_buf_bytes": 2048,
+    "in_buf_bytes": 2048,
+    "history": 4,
+    "per_slot_bytes": 512,
+    "comment": "per_slot = buf/history; must hold the largest single XRCE message (create-datareader, ~300B) and stay <= MTU."
+  },
+  "entities": {
+    "domain_id": 0,
+    "participant_name": "cr8_wl",
+    "subscriber_xml": "",
+    "subscriber_xml_comment": "Empty string on purpose: agent FastDDSSubscriber::create_by_xml uses default QoS only when xml.size()==0; '<dds/>' is rejected as 'Subscriber profile not found'.",
+    "topics": [
+      {
+        "direction": "ca55_to_cr8",
+        "ros_topic": "/wl/in/cmd_body",
+        "dds_topic": "rt/wl/in/cmd_body",
+        "type": "rzv2h_chassis_msgs::msg::dds_::CmdBody_",
+        "reader_qos": {
+          "reliability": "RELIABLE",
+          "durability": "TRANSIENT_LOCAL"
+        },
+        "bench_publisher_qos": {
+          "reliability": "reliable",
+          "durability": "transient_local",
+          "comment": "The reader is RELIABLE+TRANSIENT_LOCAL; `ros2 topic pub` DEFAULTS to VOLATILE durability and silently no-ops against it. ANY manual bench/jump-matrix MUST pass --qos-reliability reliable --qos-durability transient_local (measured 2026-06-12: default-QoS publishes never reached CR8)."
+        }
+      }
+    ]
+  },
+  "root_fixes_required": {
+    "comment": "Phase B replaced the WL workarounds with root-fixes; Phase C0 will forward-port them into platform core (mechanism lands in C0.2/C0.3 — this entry states what core MUST contain once ported, not what C0.1 already contains). The old avail-idx bump / poll-fallback / keepalive workarounds were DELETED, not ported. Once ported, CI must assert each is present in core; their absence — or a re-introduced workaround — is a regression.",
+    "B1_pure_isr_rx": {
+      "what": "CR8 RX is pure-ISR (MHU ch3 doorbell -> ISR); the platform_poll fallback is retired.",
+      "cr8_fallback_default": 0,
+      "cr8_gate": "CR8_OPENAMP_RX_POLL_FALLBACK (default 0; kept only behind #if as a lab diagnostic)",
+      "capability_gated": true,
+      "gating_note": "Pure-ISR RX depends on the CR8 MHU doorbell reaching the ISR on the aligned channel (WL: ch3). Drone MHU routing is not validated for this, so drone must keep the poll fallback available unless its routing is proven + reboot-matrix signed off.",
+      "validated": "WL 926a3c0: 20x CA55-restart soak FAIL=0; negative wrong-channel stalls; positive -c 2 establishes."
+    },
+    "B2_reset_epoch_handshake": {
+      "what": "Cross-core reset_epoch handshake replaces the avail-idx bump; both cores start each connect from (avail,used)=(0,N).",
+      "ca55_anchor": "platform_reset_epoch_barrier() at top of platform_create_rpmsg_vdev (gate status!=0||epoch!=ack; new_epoch=max(epoch,ack)+1; fail-closed ~5s ack-wait; Option-B early-abort on epoch clobber; full vring zero).",
+      "ca55_peer_reset_detector": "platform_peer_reset_detected() — virtio DRIVER_OK cleared by CR8 boot => reconnect.",
+      "cr8_ack": "CR8 acks on the create wait-path (status==0 && epoch!=ack -> write ack).",
+      "abi": "rsc_table_abi (reset_epoch@0x70, cr8_reset_ack_epoch@0x74).",
+      "capability_gated": true,
+      "gating_note": "Enabled by product policy (WL). Drone CR8 lacks the tail ABI/ack -> must NOT enable unconditionally (would fail-closed on restart)."
+    },
+    "B3_no_idle_watchdog": {
+      "what": "Removed the CA55 'no data from CR8 for 30s' idle-timeout watchdog; reconnect only on OpenAMP unbind / send-fail / peer-reset. CR8 keepalive ping deleted.",
+      "validated": "WL 5c40bf0/e10b910: idle >2.5min, 0 reconnect."
+    }
+  },
+  "session": {
+    "key": "0x574C4331",
+    "key_ascii": "WLC1",
+    "domain_id": 0,
+    "comment": "Phase B0 pin: SESSION_KEY/domain from cr8_dds_session.cpp; B1+ products supply them via cr8_dds_product_config (cr8/dds/cr8_dds_product_config.h, version 1)."
+  },
+  "dds_product_config": {
+    "version": 2,
+    "entity_count": 4,
+    "delivery_control": {
+      "max_samples": 65535,
+      "max_elapsed_time": 0,
+      "max_bytes_per_second": 0,
+      "min_pace_period": 0
+    },
+    "comment": "Phase B2: consumed by the platform session engine via cr8_dds_product_config() v2. entity table topology (participant->topic->subscriber->datareader, raw XRCE object ids = 1 per kind) lives in cr8_dds_product_config_wl.cpp; pins below verify the macros there."
+  }
+}

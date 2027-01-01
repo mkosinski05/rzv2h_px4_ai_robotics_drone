@@ -1,0 +1,21 @@
+# Enable/disable the gesture controller and configure safety envelope.
+# Mirrors px4_follower/SetFollowEnable convention.
+#
+# Pass NaN for floats to keep the currently configured value.
+
+bool enable
+
+# Maximum velocity magnitudes the controller may command (body frame).
+# Set conservatively for bench / first-flight tests.
+float32 max_vx_mps          # forward/back limit
+float32 max_vy_mps          # lateral limit (unused for v1; reserved)
+float32 max_vz_mps          # vertical limit (positive magnitude; sign from gesture)
+float32 max_yaw_rate_rps    # yaw rate limit
+
+# If true, controller publishes setpoints but ALL velocities are zeroed
+# (heartbeat-only mode, useful for verifying OFFBOARD without movement).
+bool dry_run
+
+---
+bool success
+string message

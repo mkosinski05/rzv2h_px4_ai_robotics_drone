@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>rzv2h_shm</name>
+  <version>0.1.0</version>
+  <description>
+    Canonical shared-memory ABI header (rzv2h_shm/pose_shm.hpp) for the CA55 pose/hand fast-path:
+    the SPSC ring layout, epoch seqlock, SHM object names, and queue capacity shared between the
+    CustomXRCEAgent producer and ROS2 consumers (gesture_classifier). Header-only ament package.
+    The header is byte-identical to the agent producer copy (ca55/agent/include/rzv2h_shm/) and
+    kept in sync by tools/check-pose-shm-drift.sh until the agent also consumes this package (Phase 8a).
+  </description>
+  <maintainer email="chung.nguyen.xe@renesas.com">chung</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

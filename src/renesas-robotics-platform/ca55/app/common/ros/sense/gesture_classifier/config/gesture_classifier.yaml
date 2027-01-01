@@ -1,0 +1,101 @@
+/**:
+  ros__parameters:
+    # Topic remapping defaults (override from CLI or launch args if needed).
+    topic_in: /perception/poses
+    topic_out: /perception/gestures
+    topic_hand_out: /perception/hand_landmarks
+
+    # Keypoint confidence threshold.  < this => keypoint treated as missing.
+    conf_threshold: 0.3
+
+    # Mirror keypoints along x-axis before classification.
+    # Set true when the pose model outputs person-perspective labels
+    # (YOLOv8-pose default: left_* appears at larger x in the image).
+    # Set false (default) to use image-space labels where left_* is at smaller x.
+    mirror_x: false
+
+    # Publish GESTURE_NONE for every track, regardless of what is detected.
+    # Useful for bench testing the downstream controller without triggering flight.
+    all_gestures_off: false
+
+    # ---- Debounce min_hold (frames) per gesture.
+    # A gesture must fire for this many consecutive frames before being emitted.
+    # Increase for gestures that require a deliberate hold.
+    min_hold_frames_default: 10   # applies to any gesture not listed below
+    min_hold_frames:
+      T_POSE:     10
+      RIGHT_ARM_RAISED:     10
+      RIGHT_ARM_LOWERED:   10
+      LEFT_ARM_EXTENDED:  10
+      RIGHT_ARM_EXTENDED: 10
+      BOTH_ARMS_FORWARD:   10
+      BOTH_ARMS_BACK:  10
+      OPEN_PALM:   40   # ~2s @ 20 Hz
+      FIST:    20   # ~1s
+      ARMS_CROSSED_CHEST:      30   # ~1.5s
+      HANDS_ON_HEAD:       30
+      RIGHT_FOREARM_UP:    8   # ~0.4s — responsive flight commands
+      RIGHT_FOREARM_DOWN:  8
+      RIGHT_FOREARM_ACROSS_CHEST:  8
+      RIGHT_FOREARM_OUT: 8
+
+    # Track state cleanup: drop debounce state if track not seen for this many seconds.
+    track_stale_s: 1.0
+
+    # Gestures to enable.  Comment out a name to disable that gesture completely
+    # without recompiling (the rule simply won't run).
+    enabled_gestures:
+      - T_POSE
+      - RIGHT_ARM_RAISED
+      - RIGHT_ARM_LOWERED
+      - LEFT_ARM_EXTENDED
+      - RIGHT_ARM_EXTENDED
+      - BOTH_ARMS_FORWARD
+      # BOTH_ARMS_BACK is disabled by default — 2D pose alone is ambiguous.
+      # Uncomment when depth data is available.
+      # - BOTH_ARMS_BACK
+      - OPEN_PALM
+      - FIST
+      - ARMS_CROSSED_CHEST
+      - HANDS_ON_HEAD
+      - RIGHT_FOREARM_UP
+      - RIGHT_FOREARM_DOWN
+      - RIGHT_FOREARM_ACROSS_CHEST
+      - RIGHT_FOREARM_OUT
+
+    # ---- Rule thresholds (all tunable without recompiling) ----
+    # T_POSE
+    hover_arm_extension: 1.5
+    hover_y_band: 0.4
+    # RIGHT_ARM_RAISED
+    climb_above_shoulder: 0.5
+    # RIGHT_ARM_LOWERED
+    descend_below_hip: 0.1
+    descend_x_tolerance: 0.3
+    # YAW
+    yaw_arm_extension: 1.0
+    yaw_y_band: 0.4
+    # BOTH_ARMS_FORWARD
+    forward_compression_ratio: 0.4
+    forward_y_band: 0.5
+    # OPEN_PALM
+    lock_me_head_x_tol: 0.5
+    lock_me_head_y_tol: 0.5
+    # FIST
+    unlock_chest_margin: 0.05
+    # ARMS_CROSSED_CHEST
+    land_above_head_margin: 0.4
+    # HANDS_ON_HEAD
+    rtl_x_tol: 0.3
+    rtl_y_tol: 0.5
+    # BOTH_ARMS_BACK (disabled by default — see enabled_gestures)
+    enable_backward: false
+    # ORBIT — image-LEFT arm, elbow at shoulder, forearm direction picks
+    # UP / DOWN / LEFT (across-chest) / RIGHT (extended-outward).
+    orbit_elbow_y_band: 0.25
+    orbit_upperarm_min_x: 0.4
+    orbit_forearm_min_ratio: 0.5
+    orbit_axis_dominance: 1.3
+    # When true, ORBIT_* are emitted only for the locked target id.
+    orbit_require_lock: true
+    topic_locked_track_id: /active_track/locked_track_id

@@ -1,0 +1,29 @@
+# drone.repos — REFERENCE TEMPLATE only.
+#
+# This file shows which repositories make up the drone workspace.
+# It is NOT the authoritative manifest for robot builds.
+#
+# Authoritative usage:
+#   1. Copy this file into the drone robot repo (rzv2h_drone_px4-private/drone.repos)
+#   2. Pin rzv2h-platform to a release tag or commit SHA before any field deploy
+#   3. Run from the drone robot repo root:
+#        vcs import src < drone.repos
+#        colcon build --base-paths src/rzv2h-platform/ros src/project_specific
+#
+# Bootstrap note: to import this repo itself for the first time:
+#   git clone git@github.com:chungnguyent/rzv2h-platform.git src/rzv2h-platform
+#   vcs import src < src/rzv2h-platform/manifests/drone.repos
+#
+# POLICY: "version: main" is allowed only in local dev.
+#         CI builds and field robots MUST use a tag or SHA.
+
+repositories:
+  rzv2h-platform:
+    type: git
+    url: git@github.com:chungnguyent/rzv2h-platform.git
+    version: v0.1.0    # canonical platform release (Step 5); re-pin to the next tag on upgrade
+
+  px4_msgs:
+    type: git
+    url: https://github.com/PX4/px4_msgs.git
+    version: release/1.16

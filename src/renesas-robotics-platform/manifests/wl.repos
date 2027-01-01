@@ -1,0 +1,17 @@
+# wl.repos — REFERENCE TEMPLATE only.
+#
+# Copy into wheel_legged_robot/wl.repos and pin rzv2h-platform to a
+# release tag or commit SHA before any field deploy.
+#
+# Bootstrap:
+#   git clone git@github.com:chungnguyent/rzv2h-platform.git src/rzv2h-platform
+#   vcs import src < src/rzv2h-platform/manifests/wl.repos
+#
+# POLICY: "version: main" is allowed only in local dev.
+#         CI builds and field robots MUST use a tag or SHA.
+
+repositories:
+  rzv2h-platform:
+    type: git
+    url: git@github.com:chungnguyent/rzv2h-platform.git
+    version: v0.1.0    # canonical platform release (Step 5); re-pin to the next tag on upgrade

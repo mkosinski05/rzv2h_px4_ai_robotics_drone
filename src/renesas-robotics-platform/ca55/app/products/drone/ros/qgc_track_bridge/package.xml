@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>qgc_track_bridge</name>
+  <version>0.2.0</version>
+  <description>
+    Bridge between QGroundControl's MAVLink Camera Tracking Protocol v2 and
+    the active_track ROS 2 pipeline. Phase 1c unification: C++ port of the
+    prior ament_python implementation. Vendored MAVLink C library
+    (c_library_v2 common + minimal dialects, MIT) lives under
+    include/mavlink/.
+  </description>
+
+  <maintainer email="chung.nguyen.xe@renesas.com">Renesas RDK</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>std_msgs</depend>
+  <depend>rzv2h_perception_2d_msgs</depend>
+  <depend>rzv2h_hri_msgs</depend>
+  <depend>px4_follower</depend>
+  <depend>px4_msgs</depend>
+
+  <test_depend>ament_cmake_gtest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

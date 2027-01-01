@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>rzv2h_bringup_drone</name>
+  <version>0.0.1</version>
+  <description>
+    Drone product selection/launch metapackage. Its exec_depends enumerate the drone node
+    set (shared common nodes + drone-only PX4/QGC nodes). Skeleton in Phase 1; grown as
+    drone packages migrate into app/products/drone/ros. Build with
+    `colcon --packages-up-to rzv2h_bringup_drone`.
+  </description>
+  <maintainer email="chung.nguyen.xe@renesas.com">chung</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <!-- Drone node set = NEUTRAL common baseline + opted-in capabilities + drone-only nodes.
+       capabilities (products/drone.yaml): perception_2d + human_gesture + person_follow. -->
+  <exec_depend>rzv2h_bringup_common</exec_depend>
+  <!-- perception_2d (was inherited from the common baseline before the capability neutralization) -->
+  <exec_depend>active_track_detector</exec_depend>
+  <exec_depend>active_track_tracker</exec_depend>
+  <exec_depend>active_track_selector</exec_depend>
+  <exec_depend>px4_follower</exec_depend>
+  <exec_depend>gesture_controller</exec_depend>
+  <!-- hand-gesture attitude-mirror demo (Phase 1); pulled into the packages-up-to closure -->
+  <exec_depend>hand_attitude_controller</exec_depend>
+  <exec_depend>qgc_track_bridge</exec_depend>
+  <exec_depend>gesture_bridge</exec_depend>
+  <exec_depend>gesture_classifier</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>ros2launch</exec_depend>
+  <!-- folded gesture helper scripts (send_gesture.py / mock_gesture_publisher.py) import these -->
+  <exec_depend>rzv2h_hri_msgs</exec_depend>
+  <exec_depend>rzv2h_human_pose_msgs</exec_depend>
+  <exec_depend>drone_gesture_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>gesture_controller</name>
+  <version>0.1.0</version>
+  <description>Gesture-driven OFFBOARD controller for PX4 over uXRCE-DDS. Maps GestureCommand (from gesture_classifier) into TrajectorySetpoint with safety guards, mirroring px4_follower's state-machine pattern.</description>
+  <maintainer email="chung.nguyen.xe@renesas.com">chungnguyen</maintainer>
+  <license>BSD-3-Clause</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>std_msgs</depend>
+  <depend>std_srvs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>px4_msgs</depend>
+  <depend>rzv2h_hri_msgs</depend>
+  <depend>drone_gesture_msgs</depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

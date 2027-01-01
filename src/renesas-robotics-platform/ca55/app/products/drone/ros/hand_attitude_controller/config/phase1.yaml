@@ -1,0 +1,116 @@
+# hand_attitude_controller — Phase 1 (props-off, headball) parameters.
+# Real ROS2 param YAML: every comment sits ABOVE its key, never inline after a value
+# (an inline "# ..." after a scalar is parsed into the value by some YAML loaders).
+# All thresholds are bench starting points; the calibration session locks the final numbers.
+hand_attitude_controller:
+  ros__parameters:
+    # SHM ring published by the agent (rzv2h_shm::kHandShmName).
+    shm_name: "/rzv2h_hand"
+    # Control/heartbeat rate. graph-guard polls at the same rate.
+    tick_hz: 50.0
+    # Hand frame older than this (receipt-clock age) → treated as no hand. [150..300] ms band.
+    stale_ms: 150.0
+
+    quality:
+      # Minimum hand crop size in px; smaller crops give an unreliable roll vector.
+      min_crop_px: 100
+      # Minimum |wrist→middle_MCP| in px.
+      min_vec_px: 30
+      # Reject crops within this many px of the frame border.
+      edge_margin_px: 10
+      # Foreshortening band: palm_w/palm_h must stay within [lo, hi].
+      foreshorten_lo: 0.5
+      foreshorten_hi: 2.0
+      # Open-palm requires at least this many extended fingers.
+      open_palm_min_fingers: 4
+
+    neutral:
+      # Legacy count-based window (superseded by the time window below; kept for compat).
+      stable_window_frames: 10
+      # Gap-tolerant stability: need >= stable_min_samples valid frames within stable_window_ms,
+      # so an intermittent detector doesn't reset the gate on every dropped frame.
+      stable_window_ms: 400.0
+      stable_min_samples: 4
+      # Engage only when roll stddev over those samples is below this.
+      stable_roll_stddev_deg: 4.0
+      # Open-palm-upright-stable must hold this long before capturing neutral + ENGAGED.
+      debounce_ms: 300.0
+      # "Upright": |roll relative to image-up| must be under this to engage.
+      upright_max_deg: 20.0
+      # "Hand lowered": wrist below this normalised height (1.0 = frame bottom) → HOLD(lost).
+      wrist_below_norm: 0.80
+
+    roll:
+      # Camera→body roll sign (+1 / -1). Locked by the known-sign test before arming.
+      sign: 1
+      # Operator faces the camera → mirror image-x. Locked by the known-sign test.
+      camera_mirror_x: true
+      # Roll deadband around neutral.
+      deadband_deg: 3.0
+      # Hard clamp on commanded roll.
+      max_tilt_deg: 15.0
+      # Roll command slew limit.
+      rate_limit_dps: 30.0
+      # EMA smoothing factor for the raw roll.
+      ema_alpha: 0.3
+
+    rc_gate:
+      # "aux1" (RC_MAP_AUX1=9, preferred) or "offboard_implicit" (FLTMODE-switch fallback).
+      mode: "offboard_implicit"
+      # aux1 enable hysteresis (on above, off below).
+      aux_on: 0.6
+      aux_off: 0.4
+      # manual_control_setpoint must be fresher than this to trust the RC gate.
+      rx_fresh_ms: 200.0
+
+    freshness:
+      # vehicle_attitude receipt freshness.
+      att_fresh_ms: 100.0
+      # vehicle_status / vehicle_control_mode publish at ~2 Hz (Commander) → 1 s window.
+      status_fresh_ms: 1000.0
+      control_mode_fresh_ms: 1000.0
+      # After attitude goes stale (was valid) while armed/offboard, keep heartbeat this long
+      # then stop → PX4 offboard-loss → Disarm.
+      att_stale_grace_ms: 300.0
+
+    thrust:
+      # Master enable for any non-zero thrust command (false → always 0).
+      motor_test_enabled: true
+      # ENGAGED thrust target (normalised). Start low on the bench, raise deliberately.
+      cmd: 0.30
+      # 0 → cmd ramp time.
+      ramp_s: 2.0
+      # HOLD(fist) thrust = cmd * hold_factor. 0 ⇒ fist-hold also goes to zero thrust.
+      hold_factor: 0.0
+
+    px4_params_expected:
+      # Re-checked by the preflight gate against the result-file's actual values.
+      COM_OF_LOSS_T: 0.5
+      COM_OBL_RC_ACT: 7
+      # Only enforced when rc_gate.mode == "aux1".
+      RC_MAP_AUX1: 9
+
+    preflight:
+      # CA55-local result-file written by scripts/preflight_hand_attitude.py.
+      result_file: "/run/hand_attitude/preflight_result.json"
+      # Startup-admission age limit (CA55-local mtime is the primary check).
+      max_age_s: 30.0
+
+    # Hand lost longer than this forces a neutral re-capture on the next engage.
+    recapture_ms: 1000.0
+
+    graph_guard:
+      # Poll period (== tick); kept for documentation, the guard runs every tick.
+      period_ms: 20.0
+      # Ignore foreign-publisher counts until the graph settles after startup.
+      settle_ms: 2000.0
+      # Wait between explicit-disarm attempts in HARD_FAIL.
+      disarm_wait_ms: 1000.0
+      disarm_retry_max: 3
+
+    mavlink_ids:
+      source_system: 1
+      # 191 = onboard computer; avoids QGC (190) and the camera bridge (100).
+      source_component: 191
+      target_system: 1
+      target_component: 1

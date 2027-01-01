@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>gesture_classifier</name>
+  <version>0.2.0</version>
+  <description>
+    Phase 1b unification — rule-based gesture classifier. Subscribes to
+    /perception/poses (rzv2h_human_pose_msgs/HumanPose2DArray) and publishes
+    /perception/gestures (rzv2h_hri_msgs/GestureObservation) with per-track
+    debounce, hand gating, and pose-stream staleness watchdog.
+    C++ port of the prior ament_python implementation.
+  </description>
+
+  <maintainer email="chung.nguyen.xe@renesas.com">Renesas RDK</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>std_msgs</depend>
+  <depend>rzv2h_human_pose_msgs</depend>
+  <depend>rzv2h_hri_msgs</depend>
+  <!-- gesture_bridge: header-only tracker.hpp used by the SHM consumer path -->
+  <build_depend>gesture_bridge</build_depend>
+  <!-- rzv2h_shm: canonical SHM ABI header (pose_shm.hpp), consumed from the shared package -->
+  <depend>rzv2h_shm</depend>
+
+  <test_depend>ament_cmake_gtest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

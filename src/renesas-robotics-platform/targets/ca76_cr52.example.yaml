@@ -1,0 +1,13 @@
+# PLACEHOLDER target axis — demonstrates SoC portability of the layout.
+# NOT implemented: no build/deploy behavior is wired for this target yet. It exists so a
+# future CA76/CR52 robot drops in here without restructuring ca55/app/ or the build system.
+name: ca76_cr52.example
+description: >-
+  Example future mapping — application processor = CA76, realtime core = CR52.
+  Illustrative only; do not select from a real products/<product>.yaml yet.
+app_core: ca76
+app_os: linux
+rt_core: cr52
+rt_os: freertos
+vars:
+  ARTIFACT_TARGET_DIR: ca76_cr52

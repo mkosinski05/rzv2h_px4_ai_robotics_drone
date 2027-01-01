@@ -1,0 +1,6 @@
+[deploy_board] would VERIFY closure manifest BEFORE mutation: board/ca55/agent/agent_closure.SHA256SUMS
+[deploy_board] ca55-agent delegate: cd /PRODUCT_ROOT && RZV_TARGET_HOST=192.0.2.1 board/ca55/deploy_ca55.sh deploy
+[deploy_board] DRY-RUN (invocation-level ONLY — delegate has no native dry-run; this is NOT an exact deploy action plan)
+[deploy_board] cr8 delegate: cd /PRODUCT_ROOT &&  ./prepare_board.sh cr8 --host 192.0.2.1 --dry-run
+[deploy_board] DRY-RUN: executing delegate's native dry-run
+[deploy_board] (delegate script not present under /PRODUCT_ROOT — invocation-level dry-run only)

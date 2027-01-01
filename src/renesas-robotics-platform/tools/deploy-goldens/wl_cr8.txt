@@ -1,0 +1,2 @@
+[deploy_board] cr8 delegate: cd /PRODUCT_ROOT && RZV_TARGET_HOST=192.0.2.1 ./compile.sh deploy-cr8
+[deploy_board] DRY-RUN (invocation-level ONLY — delegate has no native dry-run; this is NOT an exact deploy action plan)

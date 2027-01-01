@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>rzv2h_follow_core</name>
+  <version>0.1.0</version>
+  <description>
+    Product-neutral follower guidance/control math: monocular pinhole range estimation,
+    PI controller, low-pass filter, slew limiter, body->NED rotation, and a pinhole camera
+    model. Extracted from the drone px4_follower (Phase 4) as a pure C++ library with no ROS
+    or px4_msgs dependency, so any product (PX4 follower, ground twist follower, future
+    robots) can link it. Unit-tested with gtest.
+  </description>
+  <maintainer email="chung.nguyen.xe@renesas.com">chung</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <test_depend>ament_cmake_gtest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

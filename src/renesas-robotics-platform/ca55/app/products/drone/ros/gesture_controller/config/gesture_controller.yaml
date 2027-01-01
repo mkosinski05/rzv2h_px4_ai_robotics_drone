@@ -1,0 +1,26 @@
+/**:
+  ros__parameters:
+    setpoint_rate_hz: 50.0
+
+    # Gesture freshness / debounce.
+    gesture_max_age_ms: 500.0     # if no msg within this window, treat as lost
+    hold_grace_s: 1.5             # HOLD state grace before escalating
+    disengage_after_s: 5.0        # full disengage threshold
+    min_hold_frames: 10           # gesture must be held this long (in classifier frames)
+    min_confidence: 0.6
+
+    # Velocity envelope (last-line clamps).
+    max_vx_mps: 1.0
+    max_vy_mps: 1.0
+    max_vz_mps: 0.5
+    max_yaw_rate_rps: 0.5         # ~28 deg/s
+
+    # Per-gesture velocity magnitudes (signs from gesture).
+    climb_descend_vz_mps: 0.4
+    yaw_rate_rps: 0.4
+    forward_back_vx_mps: 0.6
+
+    # Safety / test mode.
+    indoor_test_mode: true        # relaxes xy_valid requirement (bench, no GPS)
+    require_xy_valid: false
+    dry_run: false                # true = publish heartbeat only, zero velocities

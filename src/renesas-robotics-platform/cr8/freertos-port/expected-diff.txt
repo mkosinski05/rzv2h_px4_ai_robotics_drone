@@ -1,0 +1,21 @@
+# freertos-port — expected byte-level deltas vs a product's in-repo src/freertos_posix copy.
+#
+# STATUS: both products that ever carried a local copy now consume this package.
+#   - WL: deleted its copy (unification Step F); guarded by the submodule gitlink.
+#   - drone: B1 (platform 1.2.0) forward-ported its PX4 deltas into core under
+#     #if defined(__PX4_FREERTOS); the drone deletes its local copy in B1 PR3.
+#
+# This file is therefore HISTORICAL (kept for a future product that might temporarily carry a
+# local copy during a transition). tools/freertos-diff.sh graceful-skips when no local copy
+# exists.
+#
+# Pre-B1, the only divergent .c was:
+#   FreeRTOS_POSIX_pthread_mutex.c
+# As of 1.2.0 the drone's PX4 mutex enhancements (prvReportMutexInitFailure, xCreated
+# success-capture, lazy-init EINVAL instead of configASSERT, init-failure *pxMutex reset) are
+# in core behind #if defined(__PX4_FREERTOS); the platform additionally carries unconditional
+# null-guards in the attr/destroy paths. So a drone local copy would differ ONLY by:
+#   - those platform null-guards (platform is the superset), and
+#   - comment text / single-vs-multiline brace style (cosmetic).
+# The guarded-projection equality (guard-OFF == upstream platform; guard-ON code-set == drone)
+# was verified at B1 authoring time.

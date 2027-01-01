@@ -1,0 +1,20 @@
+[Unit]
+Description=Hand-attitude OFFBOARD controller (indoor demo, props-off)
+After=custom_xrce_agent.service hand_attitude_preflight.service qgc_track_bridge.service
+Wants=custom_xrce_agent.service hand_attitude_preflight.service qgc_track_bridge.service
+
+[Service]
+Type=simple
+Environment=HOME=/home/root
+Environment=RCUTILS_LOGGING_BUFFERED_STREAM=0
+Environment=HAND_THRUST=0.10
+ExecStart=/home/root/hand_attitude_run.sh
+Restart=always
+RestartSec=3
+# SIGINT for clean shutdown: the FSM requests disarm on stop, and the heartbeat stops
+# gracefully so PX4 disarms via COM_OBL_RC_ACT. (SIGKILL would also work but is abrupt.)
+KillSignal=SIGINT
+TimeoutStopSec=6
+
+[Install]
+WantedBy=multi-user.target

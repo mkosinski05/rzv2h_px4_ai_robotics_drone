@@ -1,0 +1,100 @@
+# Wheel-legged (WL) product build/deploy adapter. See products/drone.yaml header.
+target: rzv2h_ca55_cr8
+
+# Robot contract (schema v2, optional/additive — see products/drone.yaml header).
+capabilities:
+  - perception_2d        # wl_follower consumes active_track (2D person track) → cmd_vel
+  - mobile_base_follow   # chassis/twist ground follow (rzv2h_chassis_bridge + rzv2h_follow_twist + wl_sil_node)
+control_interfaces:
+  - cmd_vel              # geometry_msgs/Twist ground velocity
+  - chassis_cmdbody      # rzv2h_chassis_msgs/CmdBody (OpenAMP ch1 → CR8)
+
+# Option B: current real product paths. `simulation/ros` base path is added in Phase 6 when the
+# WL URDF/sim package migration is actually in scope (deferred to avoid premature coupling).
+ros_base_paths:
+  - ca55/app/common/ros
+  - ca55/app/products/wl/ros
+
+external_ros:
+  packages: []                                  # no external ROS deps → manifest omitted (policy)
+
+external_non_ros:
+  vendor_includes:                              # wl_sil_node compiles WL's Gazebo SIL drivers
+    # 7c-WL: sim source migrated to the platform (ca55/app/products/wl/sim). WL_APP_ROOT stays
+    # product-local (firmware src/app — Option B, not migrated).
+    - name: gazebo
+      root: "${PLATFORM_ROOT}/ca55/app/products/wl/sim/gazebo_drivers"
+    - name: ignition                            # HilIgnitionPlugin (gazebo_plugin/) — Ignition/gz transport
+      root: "${PLATFORM_ROOT}/ca55/app/products/wl/sim/gazebo_plugin"
+
+external_source_roots:                          # WL firmware (product-local) + sim drivers (now platform)
+  WL_APP_ROOT: "${PRODUCT_ROOT}/src/app"
+  WL_SIM_DRIVERS_ROOT: "${PLATFORM_ROOT}/ca55/app/products/wl/sim/gazebo_drivers"
+
+pin_mode: committed                             # WL reads the committed submodule gitlink
+toolchain: /opt/toolchains/poky/3.1.31/environment-setup-aarch64-poky-linux
+
+systemd_templates:
+  - ca55/app/common/systemd/custom_xrce_agent.service.in
+systemd_vars:
+  custom_xrce_agent.service.in:
+    DESC_SUFFIX: ", WL"
+    EXTRA_UNIT_DIRECTIVES: ""                   # WL doesn't race basic.target (no video early-boot)
+    SERVICE_ENV: 'Environment="LD_LIBRARY_PATH=/home/root/agent_libs"'
+    EXEC_START: "/usr/bin/CustomXRCEAgent -v 4"   # canonical single path (U3c complete — bridge retired)
+deploy_services:
+  - custom_xrce_agent.service
+
+model_locks:
+  detector: models/yolov8n_detect/v1.0.0/model.lock.yaml
+
+hooks: {}
+
+# Agent build inputs (see products/drone.yaml). WL: reset_epoch ON comes from the wl plugin via
+# -DRZV2H_PRODUCT=wl (set by the core); no DRP-AI/SHM args.
+agent:
+  # 7c-WL: agent toolchain/build dirs moved to product board/ca55/agent (was uXRCE_DDS_Agent/).
+  cmake_toolchain_file: "${PRODUCT_ROOT}/board/ca55/agent/cross.cmake"
+  build_dir: "${PRODUCT_ROOT}/board/ca55/agent/build_platform"
+  micro_xrce_build_dir: "${PRODUCT_ROOT}/board/ca55/agent/build_micro_xrce_canonical"
+  # pin_mode is the single top-level field (above); the agent core reads it.
+  cmake_args: []
+  # Layout Phase E2b deleted the product src/soc_platform/ copy; the platform
+  # canonicals (cr8/openamp + ca55/agent/core) are always checked by the gate.
+  rsc_table_headers: []
+  # no in-repo agent sources remain after 7c-WL (CA55 agent source is platform-only); guard kept as a backstop.
+  forbidden_compile_paths: "(uXRCE_DDS_Agent|board/ca55/agent)/src/"
+
+# Unified deploy metadata (PR-U1). WL declares NO deploy.cr8 in U1 — WL compile.sh
+# has no deploy-cr8 and no BUILD_TYPE_STAMP gate yet; `deploy_board.sh cr8|all`
+# therefore FAILS CLOSED for wl (by design). Porting the stamp gate
+# to WL compile.sh is its own future PR. binary_dest = /usr/bin (U3a bridge: real
+# binary canonical; /home/root = symlink until U3c retire; unit switched in U3b).
+deploy:
+  agent:
+    binary_dest: /usr/bin/CustomXRCEAgent   # canonical single path (U-series complete; legacy /home/root bridge retired in U3c)
+    libs_dest: /home/root/agent_libs
+    service: custom_xrce_agent.service
+    delegate: ["board/ca55/deploy_ca55.sh", "deploy"]
+    forward:
+      host: "env:RZV_TARGET_HOST"
+      user: "env:RZV_TARGET_USER"
+      live_gate: "env:ALLOW_BOARD_DEPLOY=true"
+    closure_manifest: "board/ca55/agent/agent_closure.SHA256SUMS"
+    binary_src: "board/ca55/agent/build_platform/CustomXRCEAgent"
+    # Exact payload proof: at deploy time the verifier re-runs the
+    # delegate's own `stage` contract into a fresh temp dir and requires the staged
+    # set to equal this manifest EXACTLY (drift/missing/UNMANIFESTED-new-file => refuse
+    # before the delegate). No source-dir duplication in platform metadata.
+  cr8:
+    # WL CR8 firmware deploy via the stamp-gated `compile.sh deploy-cr8` (WL port
+    # of the drone R2 BUILD_TYPE_STAMP gate): the stamp is written ONLY by a
+    # gate-passing build (cache CMAKE_BUILD_TYPE/ENABLE_HIL/CR8_CMD_SOURCE ==
+    # requested + bin sizes/md5s); deploy re-hashes the live bins against the
+    # stamp BEFORE any scp (drift/stale => refuse). Explicit host required
+    # (rc=4, no default-host mutation). CR8 reload on WL = CA55 reboot
+    # (U-Boot reloads /boot/cr8_data at boot; no native CR8-only reset).
+    delegate: ["./compile.sh", "deploy-cr8"]
+    forward:
+      host: "env:RZV_TARGET_HOST"
+      user: "env:RZV_TARGET_USER"

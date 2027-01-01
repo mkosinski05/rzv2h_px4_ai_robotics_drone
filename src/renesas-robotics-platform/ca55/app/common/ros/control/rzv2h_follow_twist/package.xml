@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>rzv2h_follow_twist</name>
+  <version>0.1.0</version>
+  <description>Ground-robot object follower — subscribes /active_track/target, publishes /cmd_vel. Migrated from the wl_follower package, which was gitignored/untracked in the WL repo; this is now its tracked source of truth (no version-controlled legacy copy exists).</description>
+  <maintainer email="iphonecn1210@gmail.com">chungnguyen</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>geometry_msgs</depend>
+  <depend>rzv2h_perception_2d_msgs</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

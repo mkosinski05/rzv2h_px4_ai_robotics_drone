@@ -1,0 +1,3 @@
+[deploy_board] cr8 delegate: cd /PRODUCT_ROOT &&  ./prepare_board.sh cr8 --host 192.0.2.1 --dry-run
+[deploy_board] DRY-RUN: executing delegate's native dry-run
+[deploy_board] (delegate script not present under /PRODUCT_ROOT — invocation-level dry-run only)

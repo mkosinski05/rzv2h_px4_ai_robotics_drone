@@ -1,0 +1,111 @@
+# Drone product build/deploy adapter — the primary, declarative source of truth for how
+# `tools/build.sh --product drone` resolves paths, deps, toolchain, services, and models.
+# Validated by tools/check-product-yaml.py (--mode schema in platform CI; --mode resolved
+# in the drone repo integration lane). Block style; every ${...} is quoted because { } are
+# YAML flow indicators.
+target: rzv2h_ca55_cr8
+
+# Robot contract (schema v2, optional/additive). `capabilities` are the capability bundles this product
+# selects — the catalog repartition (#2) maps each to packages under ca55/app/capabilities/<bundle>, and the
+# bringup includes only the selected bundles (no default-perception pull). control_interfaces is the
+# command surface this product exposes (see docs/interfaces.md). robot/sensors/actuators/safety/frames
+# may be populated as the contract is filled (a 6-DOF arm / dexterous hand declares its shape here, not
+# in CMake args).
+capabilities:
+  - perception_2d        # active_track detect/track/select (2D person detection + tracking)
+  - human_gesture        # gesture observation (HRI) → drone-side gesture_controller maps to action intent
+  - person_follow        # PX4 OFFBOARD aerial follow (px4_follower + rzv2h_follow_core)
+control_interfaces:
+  - trajectory_setpoint  # /fmu/in/trajectory_setpoint (OFFBOARD target)
+  - offboard_control_mode
+  - vehicle_command
+
+ros_base_paths:
+  - ca55/app/common/ros
+  - ca55/app/products/drone/ros
+
+# Option B: point at CURRENT real product paths. Firmware-tree + submodule-path normalization
+# (external/, firmware/, platform/rzv2h-platform) is a SEPARATE later "repo restructure" effort.
+external_ros:
+  packages:
+    - package: px4_msgs
+      source: vendored                          # px4_msgs vendored in-tree (7c: moved to external/)
+      path: "${PRODUCT_ROOT}/external/ros2_ws/src/px4_msgs"
+
+external_non_ros:
+  vendor_includes:                              # vendored MAVLink is bundled inside qgc_track_bridge
+    - name: mavlink                             #   (include/mavlink/); kept bundled, not extracted to vendor/.
+      root: "${PLATFORM_ROOT}/ca55/app/products/drone/ros/qgc_track_bridge/include/mavlink"
+
+external_source_roots: {}                       # drone declares no product source roots
+
+pin_mode: staged                                # drone reads the staged submodule gitlink
+toolchain: /opt/toolchains/poky/3.1.31/environment-setup-aarch64-poky-linux
+
+systemd_templates:                              # .in inputs rendered with product+target vars
+  - ca55/app/common/systemd/custom_xrce_agent.service.in
+systemd_vars:                                   # per-template @VAR@ substitutions (Phase 7b renderer)
+  custom_xrce_agent.service.in:
+    DESC_SUFFIX: ""
+    EXTRA_UNIT_DIRECTIVES: "DefaultDependencies=no\nBefore=basic.target"   # early boot for QGC video
+    SERVICE_ENV: "EnvironmentFile=-/etc/default/custom_xrce_agent"
+    EXEC_START: "/usr/bin/xrce-agent-start"     # wrapper: probes QGC IPs, then execs the agent
+deploy_services:                                # rendered/installed unit names
+  - custom_xrce_agent.service
+  - px4-follower.service
+  - ros2-active-track.service
+
+model_locks:
+  detector: models/yolov8n_detect/v1.0.0/model.lock.yaml
+  pose: models/yolov8s_pose_wo_post/v1.0.0/model.lock.yaml   # agent default AI_MODEL (17-kpt pose)
+
+hooks: {}                                       # optional pre/post hook scripts
+
+# Agent (CustomXRCEAgent) build inputs — consumed by tools/build.sh --component agent via
+# ca55/agent/scripts/build_agent_core.sh. Product-local paths; cmake_args are normal build inputs.
+agent:
+  # 7c: agent toolchain/build dirs moved to product board/ca55/agent (CA55 source is in platform ca55/app/).
+  cmake_toolchain_file: "${PRODUCT_ROOT}/board/ca55/agent/cross.cmake"
+  build_dir: "${PRODUCT_ROOT}/board/ca55/agent/build_platform"
+  micro_xrce_build_dir: "${PRODUCT_ROOT}/board/ca55/agent/build_micro_xrce_canonical"
+  # pin_mode is the single top-level field (above); the agent core reads it.
+  cmake_args:                                   # -DRZV2H_PRODUCT=drone is set by the core
+    - "RZV_DRP_TVM_DIR=${PRODUCT_ROOT}/../rzv_drp-ai_tvm"
+    # gesture_classifier moved to platform (ca55/app/common/ros/sense) + consumes the rzv2h_shm package;
+    # the SHM drift guard now checks that package header against the agent canonical.
+    - "RZV2H_GESTURE_SHM_CONSUMER=${PLATFORM_ROOT}/ca55/app/common/ros/sense/rzv2h_shm/include/rzv2h_shm/pose_shm.hpp"
+  rsc_table_headers:                            # cross-checked against the platform canonical
+    # Layout Phase E1 deleted src/soc_platform/; only the legacy in-repo agent copy remains.
+    - "${PRODUCT_ROOT}/board/ca55/agent/rsc_table.h"
+  # no in-repo agent sources remain after 7c (CA55 agent source is platform-only); guard kept as a backstop.
+  forbidden_compile_paths: "(ca55_stack|board/ca55/agent)/(custom_agent|platform_info|px4_openamp_rpc_server|rz_rproc|rz_init|param_converter|global_vars|helper)\\.(cpp|c)"
+
+# Unified deploy metadata (PR-U1, docs/ca55-unified-deploy-plan.md rev4). STRICTLY
+# DECLARATIVE: destinations document the CURRENT board truth; both legs DELEGATE to
+# the product's hardened paths (structured argv only — schema-gated). The canonical-
+# layout convergence (WL /home/root -> /usr/bin) is U3 bridge work, not here.
+deploy:
+  agent:
+    binary_dest: /usr/bin/CustomXRCEAgent
+    libs_dest: /home/root/agent_libs
+    service: custom_xrce_agent.service
+    delegate: ["board/ca55/deploy_ca55.sh", "deploy"]
+    forward:
+      host: "env:RZV_TARGET_HOST"
+      user: "env:RZV_TARGET_USER"
+      live_gate: "env:ALLOW_BOARD_DEPLOY=true"
+    closure_manifest: "board/ca55/agent/agent_closure.SHA256SUMS"
+    binary_src: "board/ca55/agent/build_platform/CustomXRCEAgent"
+    # Exact payload proof: at deploy time the verifier re-runs the
+    # delegate's own `stage` contract into a fresh temp dir and requires the staged
+    # set to equal this manifest EXACTLY (drift/missing/UNMANIFESTED-new-file => refuse
+    # before the delegate). No source-dir duplication in platform metadata.
+  cr8:
+    # FULL current behavior: stamp-gated firmware copy + drone-data seed
+    # (etc/config.txt, etc/extras.txt, log/) — NEVER replace with
+    # bare `compile.sh deploy-cr8` (it would silently drop the seed).
+    delegate: ["./prepare_board.sh", "cr8"]
+    forward:
+      host: "argv:--host"
+      user: "argv:--user"
+      dry_run: "argv:--dry-run"

@@ -1,0 +1,13 @@
+[Unit]
+Description=Hand-attitude BENCH preflight permit refresher (props-off demo only)
+After=custom_xrce_agent.service
+Wants=custom_xrce_agent.service
+
+[Service]
+Type=simple
+ExecStart=/home/root/hand_attitude_preflight.sh
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,16 @@
+[Unit]
+Description=QGC track bridge (agent DMOD UDP -> /hand_attitude/force_offboard + engage_permit republish)
+After=custom_xrce_agent.service
+Wants=custom_xrce_agent.service
+
+[Service]
+Type=simple
+Environment=HOME=/home/root
+ExecStart=/home/root/qgc_track_bridge_run.sh
+Restart=always
+RestartSec=3
+KillSignal=SIGINT
+TimeoutStopSec=6
+
+[Install]
+WantedBy=multi-user.target

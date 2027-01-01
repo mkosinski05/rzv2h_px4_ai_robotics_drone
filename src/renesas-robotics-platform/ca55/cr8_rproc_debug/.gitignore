@@ -1,0 +1,13 @@
+# Kernel module build intermediates (the deliverable rz_cr8_rproc.ko IS committed)
+*.o
+*.mod
+*.mod.c
+*.mod.o
+*.cmd
+.*.cmd
+Module.symvers
+modules.order
+# Forged remoteproc ELF — per firmware build, regenerate with mk_rproc_elf.sh
+rzv2h_px4_freertos_rproc.elf
+# Pulled board binaries
+wlbin/
